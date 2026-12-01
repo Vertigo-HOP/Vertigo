@@ -1,10 +1,40 @@
 <script>
-    let username = '';
+    let mail = '';
     let password = '';
+    let errorMessage = '';
+    let isLoading = false;
 
-    function handleLogin() {
-        console.log('Email:', username );
-        console.log('Password:', password);
+    async function handleLogin() {
+        errorMessage = '';
+        isLoading = true;
+
+        try{
+            const response = await fetch(
+                `${import.meta.env.VITE_API_URL}/api/login`,
+                {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({mail: mail, password: password})
+                });
+
+            if(!response.ok){
+                throw new Error("Wrong mail or password");
+            }
+
+            const data = await response.json();
+
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('name', data.name);
+            localStorage.setItem('role', data.role);
+
+            window.location.href = '/';
+        } catch (error){
+            errorMessage = error.message;
+        } finally {
+            isLoading = false;
+        }
+
+
     }
 </script>
 
@@ -28,7 +58,7 @@
             <input
                 type="text"
                 placeholder="Email"
-                bind:value={username}
+                bind:value={mail}
                 autofocus
             />
 
@@ -37,8 +67,11 @@
                 placeholder="Password"
                 bind:value={password}
             />
+            {#if errorMessage}
+                <p class="error-message">{errorMessage}</p>
+            {/if}
 
-            <button type="submit">Login</button>
+            <button type="submit" disabled={isLoading}>{isLoading ? 'Login in....' : 'Login'}</button>
 
         </form>
     </div>

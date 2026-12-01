@@ -34,3 +34,5 @@ jobs:
       - name: Run tests
         run: mvn test # Måske rettes til ./mvnw test
         working-directory: ./backend
+        env:
+          JWT_KEY: ${{ secrets.JWT_KEY }}

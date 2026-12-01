@@ -3,18 +3,18 @@
 
     const location = useLocation()
 
-    let vertigoLager = "VERTIGO LAGER";
-    let selectedLanguage = "DA";
+    let vertigoStorage = "VERTIGO STORAGE";
+    let selectedLanguage = "EN";
 
     $: currentPage =
-        $location.pathname === "/equipment" ? "Udstyr" :
-            $location.pathname === "/packing-lists" ? "Pakkelister" :
-                "Overblik";
+        $location.pathname === "/equipment" ? "Equipment" :
+            $location.pathname === "/packing-lists" ? "Packinglists" :
+                "Dashboard";
 </script>
 
 <header class="header">
     <div class="header-title">
-        <h3>{vertigoLager}</h3>
+        <h3>{vertigoStorage}</h3>
         <h2>{currentPage}</h2>
     </div>
 

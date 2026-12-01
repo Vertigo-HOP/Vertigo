@@ -29,6 +29,9 @@ public class LoginServiceTest {
     @Mock
     private PasswordEncoder passwordEncoder;
 
+    @Mock
+    private JWTService jwtService;
+
     @InjectMocks
     private LoginService loginService;
 
@@ -50,17 +53,20 @@ public class LoginServiceTest {
 
         when(userRepository.findByMail("test@example.com")).thenReturn(Optional.of(user));
         when(passwordEncoder.matches("Password123", "hashedPassword")).thenReturn(true);
+        when(jwtService.generateToken("test@example.com", Role.ADMIN)).thenReturn("test-token");
 
         //act
         LoginResponseDTO response = loginService.login(request);
 
         //assert
         assertNotNull(response);
+        assertEquals("test-token", response.token());
         assertEquals("Test Admin", response.name());
         assertEquals(Role.ADMIN, response.role());
 
         verify(userRepository, times(1)).findByMail("test@example.com");
         verify(passwordEncoder, times(1)).matches("Password123", "hashedPassword");
+        verify(jwtService, times(1)).generateToken("test@example.com", Role.ADMIN);
     }
 
     @Test
@@ -76,5 +82,7 @@ public class LoginServiceTest {
 
         verify(userRepository, times(1)).findByMail("test@example.com");
         verify(passwordEncoder, times(1)).matches("WrongPassword", "hashedPassword");
+
+        verifyNoInteractions(jwtService);
     }
 }

@@ -13,10 +13,12 @@ public class LoginService {
 
     private final IUserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JWTService jwtService;
 
-    public LoginService(IUserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public LoginService(IUserRepository userRepository, PasswordEncoder passwordEncoder, JWTService jWTService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jWTService;
     }
 
     public LoginResponseDTO login(LoginRequestDTO request){
@@ -27,7 +29,9 @@ public class LoginService {
             throw new BadCredentialsException("Invalid mail or password.");
         }
 
-        return new LoginResponseDTO(user.getRole(), user.getName());
+        String token = jwtService.generateToken(user.getMail(), user.getRole());
+
+        return new LoginResponseDTO(user.getRole(), user.getName(), token);
     }
 
 

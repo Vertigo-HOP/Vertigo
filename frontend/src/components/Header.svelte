@@ -8,7 +8,7 @@
 
     $: currentPage =
         $location.pathname === "/equipment" ? "Equipment" :
-            $location.pathname === "/packing-lists" ? "Packinglists" :
+            $location.pathname === "/packing-lists" ? "Packing lists" :
                 "Dashboard";
 </script>
 

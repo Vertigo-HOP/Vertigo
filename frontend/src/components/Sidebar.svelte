@@ -18,7 +18,7 @@
         </Link>
 
         <Link to="/packing-lists">
-            Packinglists
+            Packing lists
         </Link>
     </nav>
 </aside>

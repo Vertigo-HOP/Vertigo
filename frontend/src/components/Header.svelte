@@ -1,6 +1,6 @@
 <script>
     import { useLocation} from "svelte-routing";
-    import { language} from "../util/LanguageStore.js";
+    import { language} from "../stores/LanguageStore.js";
     import {translations} from "../util/translations.js";
     $: t = translations[$language];
 

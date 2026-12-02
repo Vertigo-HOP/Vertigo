@@ -6,7 +6,8 @@ export const translations = {
         logout: "Log ud",
         welcome: "Godmorgen",
         vertigoStorage: "VERTIGO LAGER",
-        storage: "LAGERSTYRING"
+        storage: "LAGERSTYRING",
+
     },
 
     EN: {

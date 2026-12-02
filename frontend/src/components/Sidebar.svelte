@@ -1,7 +1,7 @@
 <script>
     import { Link } from 'svelte-routing';
     import { translations} from "../util/translations.js";
-    import { language } from "../util/LanguageStore.js";
+    import { language } from "../stores/LanguageStore.js";
 
     $: t = translations[$language];
 

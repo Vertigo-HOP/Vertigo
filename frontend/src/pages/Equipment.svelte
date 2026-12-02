@@ -1,6 +1,6 @@
 <script>
     import { onMount } from 'svelte';
-    import { language} from "../util/LanguageStore.js";
+    import { language} from "../stores/LanguageStore.js";
     import { translations } from "../util/translations.js";
     $: t = translations[$language];
 

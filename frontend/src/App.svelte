@@ -1,5 +1,7 @@
 <script>
-  import { Router, Route, } from 'svelte-routing';
+  import { Router, Route, navigate} from 'svelte-routing';
+  import { onMount } from 'svelte';
+  import { token } from './stores/AuthStore.js';
 
   // Components
   import Header from "./components/Header.svelte";
@@ -10,35 +12,39 @@
   import Dashboard from "./pages/Dashboard.svelte"
   import Equipment from "./pages/Equipment.svelte";
   import PackingLists from "./pages/PackingLists.svelte";
+
+  onMount(() => {if (!token && window.location.pathname !== '/login'){navigate('/login', { replace: true });}});
+
 </script>
-
 <!-- TEST -->
-
 <div class="layout-container">
   <Router>
-    <Sidebar />
+    {#if $token}
+      <Sidebar />
 
-    <div class="main-content">
-      <Header />
+      <div class="main-content">
+        <Header />
 
-      <main>
-        <Route path="/login">
-          <Login />
-        </Route>
+        <main>
+          <Route path="/dashboard">
+            <Dashboard />
+          </Route>
 
-        <Route path="/dashboard">
-          <Dashboard />
-        </Route>
+          <Route path="/equipment">
+            <Equipment />
+          </Route>
 
-        <Route path="/equipment">
-          <Equipment />
-        </Route>
-
-        <Route path="/packing-lists">
-          <PackingLists />
-        </Route>
-      </main>
+          <Route path="/packing-lists">
+            <PackingLists />
+          </Route>
+        </main>
     </div>
+    {:else}
+      <Route path="/login">
+        <Login />
+      </Route>
+
+    {/if}
   </Router>
 </div>
 

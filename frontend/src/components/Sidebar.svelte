@@ -5,20 +5,20 @@
 <aside class="sidebar">
     <div class="sidebar-brand">
         <h2>VERTIGO</h2>
-        <span>LAGERSTYRING</span>
+        <span>STORAGE</span>
     </div>
 
     <nav>
         <Link to="/dashboard">
-            Overblik
+            Dashboard
         </Link>
 
         <Link to="/equipment">
-            Udstyr
+            Equipment
         </Link>
 
         <Link to="/packing-lists">
-            Pakkelister
+            Packing lists
         </Link>
     </nav>
 </aside>

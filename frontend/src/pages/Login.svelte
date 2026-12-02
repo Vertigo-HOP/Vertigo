@@ -27,7 +27,6 @@
 
             if(response.ok){
                 const data = await response.json();
-                console.log("Login response: ", data);
                 setAuth(data);
 
                 toastr.success("Login success");
@@ -38,8 +37,7 @@
             }
 
         } catch (error){
-            console.log("Login error: ", error);
-            toastr.error("Could not logged in");
+            toastr.error("Could not log in");
         } finally {
             isLoading = false;
         }

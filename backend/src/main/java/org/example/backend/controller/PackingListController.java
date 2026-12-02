@@ -35,7 +35,7 @@ public class PackingListController {
     }
 
     @GetMapping
-    public ResponseEntity<List<PackingListResponseDTO>> getAllPackingLists() {
+    public ResponseEntity<List<PackingListResponseDTO>> readAllPackingLists() {
 
         List<PackingListResponseDTO> responseDTO =
                 packingListService.readAllPackingLists();
@@ -45,7 +45,7 @@ public class PackingListController {
 
 
     @GetMapping("/{id}")
-    public ResponseEntity<PackingListDetailsResponseDTO> getPackingListById(
+    public ResponseEntity<PackingListDetailsResponseDTO> readPackingListById(
             @PathVariable Integer id) {
         PackingListDetailsResponseDTO responseDTO =
                 packingListService.readPackingListById(id);

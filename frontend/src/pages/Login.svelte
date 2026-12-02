@@ -1,13 +1,16 @@
 <script>
     import toastr from "toastr";
+    import "toastr/build/toastr.css";
     import { setAuth } from "../stores/AuthStore";
+    import { Eye, EyeOff} from "lucide-svelte";
 
     let mail = $state('');
     let password = $state('');
+    let showPassword = $state(false);
     let isLoading = $state(false);
 
     //const apiUrl = import.meta.env.VITE_API_URL;
-    const apiUrl = "http://localhost:8080"
+    const apiUrl = "http://localhost:8080";
 
     async function handleLogin(event) {
         event.preventDefault();
@@ -26,16 +29,15 @@
                 const data = await response.json();
                 setAuth(data);
 
-                toastr.info("Login success")
+                toastr.success("Login success");
 
                 setTimeout(() => {window.location.href = '/dashboard';}, 1000);
             }else {
                 toastr.warning("Wrong mail or password");
-                return;
             }
 
         } catch (error){
-            toastr.error("Could not logged in")
+            toastr.error("Could not log in");
         } finally {
             isLoading = false;
         }
@@ -66,19 +68,33 @@
                 required
             />
 
-            <input
-                type="password"
-                placeholder="Password"
-                bind:value={password}
-                required
-            />
+            <div class="password-container">
+                <input
+                        type={showPassword ? 'text' : 'password'}
+                        placeholder="Password"
+                        bind:value={password}
+                        required
+                />
+
+                <button
+                        type="button"
+                        class="toggle-password"
+                        onclick={() => showPassword =! showPassword}
+                        aria-label={showPassword ? 'hide password' : 'show password'}>
+                    {#if showPassword}
+                        <EyeOff size={20}/>
+                    {:else}
+                        <Eye size={20}/>
+                    {/if}
+                </button>
+            </div>
+
 
             <button type="submit" disabled={isLoading}>{isLoading ? 'Login in....' : 'Login'}</button>
 
         </form>
     </div>
 </div>
-
 
 <style>
     .login-container {
@@ -87,6 +103,8 @@
         align-items: center;
         justify-content: center;
         min-height: 100vh;
+        width: 100%;
+        text-align: center;
     }
 
     form {
@@ -127,5 +145,31 @@
         font-size: small;
     }
 
+    .password-container {
+        position: relative;
+        width: 100%;
+    }
+
+    .password-container input {
+        width: 100%;
+        padding-right: 45px;
+        box-sizing: border-box;
+    }
+
+    .toggle-password {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: transparent;
+        border: none;
+        padding: 5px;
+        cursor: pointer;
+        color: #656A7C;
+    }
+
+    .toggle-password:hover {
+        background: transparent;
+    }
 
 </style>

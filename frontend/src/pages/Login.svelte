@@ -1,10 +1,46 @@
 <script>
-    let username = '';
-    let password = '';
+    import toastr from "toastr";
+    import { setAuth } from "../stores/AuthStore";
 
-    function handleLogin() {
-        console.log('Email:', username );
-        console.log('Password:', password);
+    let mail = $state('');
+    let password = $state('');
+    let isLoading = $state(false);
+
+    //const apiUrl = import.meta.env.VITE_API_URL;
+    const apiUrl = "http://localhost:8080"
+
+    async function handleLogin(event) {
+        event.preventDefault();
+        isLoading = true;
+
+        try{
+            const response = await fetch(
+                `${apiUrl}/api/login`,
+                {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({mail: mail, password: password})
+                });
+
+            if(response.ok){
+                const data = await response.json();
+                setAuth(data);
+
+                toastr.info("Login success")
+
+                setTimeout(() => {window.location.href = '/dashboard';}, 1000);
+            }else {
+                toastr.warning("Wrong mail or password");
+                return;
+            }
+
+        } catch (error){
+            toastr.error("Could not logged in")
+        } finally {
+            isLoading = false;
+        }
+
+
     }
 </script>
 
@@ -21,24 +57,23 @@
         <h2> Log ind på lageret </h2>
         <h3>Hold styr på udstyr og pakkelister</h3>
 
-        <form onsubmit={(event) => {
-            event.preventDefault();
-            handleLogin();
-        }}>
+        <form onsubmit={handleLogin}>
             <input
                 type="text"
                 placeholder="Email"
-                bind:value={username}
+                bind:value={mail}
                 autofocus
+                required
             />
 
             <input
                 type="password"
                 placeholder="Password"
                 bind:value={password}
+                required
             />
 
-            <button type="submit">Login</button>
+            <button type="submit" disabled={isLoading}>{isLoading ? 'Login in....' : 'Login'}</button>
 
         </form>
     </div>

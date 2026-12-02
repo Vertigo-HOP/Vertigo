@@ -1,9 +1,7 @@
 package org.example.backend.service;
 
-import org.example.backend.dto.EquipmentPackingListRequestDTO;
-import org.example.backend.dto.EquipmentPackingListResponseDTO;
-import org.example.backend.dto.PackingListRequestDTO;
-import org.example.backend.dto.PackingListResponseDTO;
+import org.example.backend.dto.*;
+import org.springframework.transaction.annotation.Transactional;
 import org.example.backend.model.Equipment;
 import org.example.backend.model.EquipmentPackingList;
 import org.example.backend.model.PackingList;
@@ -13,6 +11,8 @@ import org.example.backend.repository.IPackingListRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
 
 @Service
 public class PackingListService {
@@ -87,6 +87,54 @@ public class PackingListService {
                 createdEquipmentPackingList.getEquipment().getEquipmentId(),
                 createdEquipmentPackingList.getQuantity(),
                 createdEquipmentPackingList.getPackedQuantity()
+        );
+    }
+
+
+    public List<PackingListResponseDTO> readAllPackingLists() {
+        List<PackingList> packingLists = packingListRepository.findAll();
+
+        return packingLists.stream()
+                .map(packingList -> new PackingListResponseDTO(
+                        packingList.getPackingListId(),
+                        packingList.getTitle(),
+                        packingList.getStartDate(),
+                        packingList.getEndDate(),
+                        packingList.getStatus(),
+                        packingList.getComment()
+                )).toList();
+    }
+
+
+
+    @Transactional(readOnly = true) //sørger for, at vi kan hente pakkelistens tilknyttede udstyr, mens databaseforbindelsens transaktion stadig er aktiv.
+    public PackingListDetailsResponseDTO readPackingListById(Integer packingListId) {
+
+        PackingList packingList = packingListRepository.findById(packingListId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Packing list not found"
+                ));
+
+        List<EquipmentPackingListDetailsResponseDTO> equipment = packingList
+                .getEquipmentPackingLists()
+                .stream()
+                .map(item -> new EquipmentPackingListDetailsResponseDTO(
+                        item.getEquipmentPackingListId(),
+                        item.getEquipment().getEquipmentId(),
+                        item.getEquipment().getName(),
+                        item.getQuantity(),
+                        item.getPackedQuantity()
+                )).toList();
+
+
+        return new PackingListDetailsResponseDTO(
+                packingList.getPackingListId(),
+                packingList.getTitle(),
+                packingList.getStartDate(),
+                packingList.getEndDate(),
+                packingList.getStatus(),
+                packingList.getComment(),
+                equipment
         );
     }
 }

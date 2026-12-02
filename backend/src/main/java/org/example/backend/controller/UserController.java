@@ -21,14 +21,14 @@ public class UserController {
         this.userService = userService;
     }
 
-   // @PreAuthorize("hasRole('ADMIN')") - Fjernet indtil login funktionalitet er implementeret.
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/create")
     public ResponseEntity<UserResponseDTO> createUser(@Valid @RequestBody UserRequestDTO request){
         UserResponseDTO response = userService.createUser(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    // @PreAuthorize("hasRole('ADMIN')") - Fjernet indtil login funktionalitet er implementeret.
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/users")
     public ResponseEntity<List<UserResponseDTO>> readAllUsers (){
         return ResponseEntity.ok(userService.readAllUsers());

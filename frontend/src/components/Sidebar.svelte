@@ -1,24 +1,36 @@
 <script>
     import { Link } from 'svelte-routing';
+    import { translations} from "../util/translations.js";
+    import { language } from "../stores/LanguageStore.js";
+
+    $: t = translations[$language];
+
+    function getActiveLinkProps({ isCurrent }) {
+        if (isCurrent) {
+            return { class: "active" };
+        }
+
+        return {};
+    }
 </script>
 
 <aside class="sidebar">
     <div class="sidebar-brand">
         <h2>VERTIGO</h2>
-        <span>STORAGE</span>
+        <span>{t.storage}</span>
     </div>
 
     <nav>
-        <Link to="/dashboard">
-            Dashboard
+        <Link to="/dashboard" getProps={getActiveLinkProps}>
+            {t.dashboard}
         </Link>
 
-        <Link to="/equipment">
-            Equipment
+        <Link to="/equipment" getProps={getActiveLinkProps}>
+            {t.equipment}
         </Link>
 
-        <Link to="/packing-lists">
-            Packing lists
+        <Link to="/packing-lists" getProps={getActiveLinkProps}>
+            {t.packingLists}
         </Link>
     </nav>
 </aside>
@@ -67,6 +79,11 @@
 
     .sidebar nav :global(a:hover) {
         background-color: #252936;
+        color: white;
+    }
+
+    .sidebar nav :global(a.active) {
+        background-color: #292d42;
         color: white;
     }
 </style>

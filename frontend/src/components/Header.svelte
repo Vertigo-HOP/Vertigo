@@ -1,38 +1,41 @@
 <script>
     import { useLocation} from "svelte-routing";
+    import { language} from "../stores/LanguageStore.js";
+    import {translations} from "../util/translations.js";
+    $: t = translations[$language];
 
     const location = useLocation()
 
-    let vertigoStorage = "VERTIGO STORAGE";
-    let selectedLanguage = "EN";
+
+    // let vertigoStorage = "VERTIGO STORAGE";
 
     $: currentPage =
-        $location.pathname === "/equipment" ? "Equipment" :
-            $location.pathname === "/packing-lists" ? "Packing lists" :
-                "Dashboard";
+        $location.pathname === "/equipment" ? t.equipment :
+            $location.pathname === "/packing-lists" ? t.packingLists :
+                t.dashboard;
+
 </script>
 
 <header class="header">
     <div class="header-title">
-        <h3>{vertigoStorage}</h3>
+        <h3>{t.vertigoStorage}</h3>
         <h2>{currentPage}</h2>
     </div>
 
     <div class="header-actions">
         <div class="language-selector">
             <button
-                    class:active={selectedLanguage === "DA"}
-                    onclick={() => selectedLanguage = "DA"}
+                    class:active={$language === "DA"}
+                    onclick={() => language.set("DA")}
             >
                 DA
             </button>
 
             <button
-                    class:active={selectedLanguage === "EN"}
-                    onclick={() => selectedLanguage = "EN"}
+                    class:active={$language === "EN"}
+                    onclick={() => language.set("EN")}
             >
                 EN
-
             </button>
         </div>
 

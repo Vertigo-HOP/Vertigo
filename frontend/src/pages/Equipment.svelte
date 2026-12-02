@@ -1,5 +1,8 @@
 <script>
     import { onMount } from 'svelte';
+    import { language} from "../stores/LanguageStore.js";
+    import { translations } from "../util/translations.js";
+    $: t = translations[$language];
 
     //const apiUrl = import.meta.env.VITE_API_URL;
     const apiUrl = "http://localhost:8080"
@@ -27,7 +30,7 @@
 </script>
 
 
-<h1>Equipment</h1>
+<h1>{t.equipment}</h1>
 
 {#if error}
     <p>{error}</p>

@@ -1,7 +1,8 @@
 <script>
-  import { Router, Route, navigate} from 'svelte-routing';
-  import { onMount } from 'svelte';
+  import { Router, Route } from 'svelte-routing';
   import { token } from './stores/AuthStore.js';
+  import Forbidden from "./components/Forbidden.svelte";
+  import NotFound from "./components/NotFound.svelte";
 
   // Components
   import Header from "./components/Header.svelte";
@@ -13,12 +14,13 @@
   import Equipment from "./pages/Equipment.svelte";
   import PackingLists from "./pages/PackingLists.svelte";
 
-  onMount(() => {if (!token && window.location.pathname !== '/login'){navigate('/login', { replace: true });}});
-
 </script>
-<!-- TEST -->
 <div class="layout-container">
   <Router>
+    <Route path="/login">
+      <Login />
+    </Route>
+
     {#if $token}
       <Sidebar />
 
@@ -37,53 +39,32 @@
           <Route path="/packing-lists">
             <PackingLists />
           </Route>
+
+          <Route path="*">
+            <NotFound />
+          </Route>
         </main>
     </div>
     {:else}
-      <Route path="/login">
-        <Login />
+      <Route path="/dashboard">
+        <Forbidden />
+      </Route>
+
+      <Route path="/equipment">
+        <Forbidden />
+      </Route>
+
+      <Route path="/packing-lists">
+        <Forbidden />
+      </Route>
+
+      <Route path="*">
+        <NotFound />
       </Route>
 
     {/if}
   </Router>
 </div>
-
-<!--
-<div class="layout-container">
-  <Router>
-    {#if $user}
-      <Sidebar />
-
-      <div class="main-content">
-        <Header />
-
-        <main>
-          <Route path="/dashboard">
-            <Dashboard />
-          </Route>
-
-          <Route path="/equipment">
-            <Equipment />
-          </Route>
-
-          <Route path="/packing-lists">
-            <PackingLists />
-          </Route>
-        </main>
-      </div>
-    {:else}
-      <Route path="/login">
-        <Login />
-      </Route>
-    {/if}
-  </Router>
-</div>
-
--->
-
-<!--
-<Login />
--->
 
 <style>
   .layout-container {

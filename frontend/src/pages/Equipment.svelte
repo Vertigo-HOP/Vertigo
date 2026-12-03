@@ -12,12 +12,18 @@
 
     onMount(async () => {
         try {
-            console.log(apiUrl)
+            const token = localStorage.getItem('token');
+
             const response = await fetch(
-                `${apiUrl}/api/equipment/equipments`
+                `${apiUrl}/api/equipment/equipments`,
+                {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                }
             );
 
-            console.log(apiUrl)
             if(!response.ok) {
                 throw new Error('could not get equipment');
             }

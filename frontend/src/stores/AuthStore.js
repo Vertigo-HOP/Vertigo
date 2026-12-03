@@ -15,3 +15,15 @@ export function setAuth(loginData) {
         role: loginData.role
     });
 }
+
+export function clearAuth() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('name');
+    localStorage.removeItem('role');
+
+    token.set(null);
+    userInfo.set({
+        name: null,
+        role: null
+    })
+}

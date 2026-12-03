@@ -40,6 +40,8 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
                         List.of(new SimpleGrantedAuthority("ROLE_" + role.name())));
 
                 SecurityContextHolder.getContext().setAuthentication(authentication);
+            }else {
+                SecurityContextHolder.clearContext();
             }
         }
         filterChain.doFilter(request, response);

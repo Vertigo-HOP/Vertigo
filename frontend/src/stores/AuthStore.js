@@ -1,7 +1,6 @@
 import { writable } from 'svelte/store';
 
 export const token = writable(localStorage.getItem('token'));
-//export const userInfo = writable(null);
 export const userInfo = writable({name: localStorage.getItem('name'), role: localStorage.getItem('role')});
 
 export function setAuth(loginData) {

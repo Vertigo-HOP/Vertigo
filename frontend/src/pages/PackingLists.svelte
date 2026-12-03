@@ -9,12 +9,23 @@
 
     onMount(async () => {
         try {
-            console.log(apiUrl)
+            const token = localStorage.getItem("token");
+
+            if(!token) {
+              throw new Error("you are not logged in");
+            }
+
             const response = await fetch(
-                `${apiUrl}/api/packinglist`
+                `${apiUrl}/api/packinglist`,
+                {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                }
             );
 
-            console.log(apiUrl)
+
             if (!response.ok) {
                 throw new Error('could not get packing lists');
             }

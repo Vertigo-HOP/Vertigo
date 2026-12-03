@@ -1,7 +1,8 @@
 <script>
-    import { Link } from 'svelte-routing';
+    import { Link, navigate } from 'svelte-routing';
     import { translations} from "../util/translations.js";
     import { language } from "../stores/LanguageStore.js";
+    import { clearAuth } from "../stores/AuthStore.js";
 
     $: t = translations[$language];
 
@@ -11,6 +12,11 @@
         }
 
         return {};
+    }
+
+    function handleLogout() {
+        clearAuth();
+        navigate('/login', { replace: true})
     }
 </script>
 
@@ -33,6 +39,12 @@
             {t.packingLists}
         </Link>
     </nav>
+
+    <div class="sidebar-footer">
+        <button class="logout-botton" onclick={handleLogout}>
+            {t.logout}
+        </button>
+    </div>
 </aside>
 
 <style>
@@ -84,6 +96,29 @@
 
     .sidebar nav :global(a.active) {
         background-color: #292d42;
+        color: white;
+    }
+
+    .sidebar-footer {
+        margin-top: auto;
+        padding-top: 20px;
+    }
+
+    .logout-botton {
+        width: 100%;
+        padding: 12px;
+        text-align: left;
+        background: transparent;
+        border: none;
+        border-radius: 8px;
+        color: #999eac;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+
+    .logout-botton:hover {
+        background-color: #252936;
         color: white;
     }
 </style>

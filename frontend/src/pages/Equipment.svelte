@@ -2,15 +2,16 @@
     import { onMount } from 'svelte';
     import { language} from "../stores/LanguageStore.js";
     import { translations } from "../util/translations.js";
-    $: t = translations[$language];
+    import CreateEquipment from "../components/CreateEquipment.svelte";
+
+    let t = $derived(translations[$language]);
 
     //const apiUrl = import.meta.env.VITE_API_URL;
-    const apiUrl = "http://localhost:8080"
-    let equipment = [];
-    let error = "";
+    const apiUrl = "http://localhost:8080";
+    let equipment = $state([]);
+    let error = $state("");
 
-
-    onMount(async () => {
+    async function loadEquipments(){
         try {
             const token = localStorage.getItem('token');
 
@@ -32,11 +33,15 @@
         } catch (err) {
             error = err.message;
         }
-    });
+    }
+
+    onMount(() => {loadEquipments();});
 </script>
 
 
 <h1>{t.equipment}</h1>
+
+<CreateEquipment onCreated={loadEquipments()}/>
 
 {#if error}
     <p>{error}</p>

@@ -9,12 +9,13 @@ export const translations = {
         storage: "LAGERSTYRING",
         loading: "henter",
         noPackingListsFound: "Ingen pakkelister fundet",
-        date: "dato",
-        end: "slut",
         comment: "kommentar",
         quantity: "antal",
         packed: "pakket",
-        noEquipment: "Intet udstyr tilføjet til denne pakkeliste"
+        noEquipment: "Intet udstyr tilføjet til denne pakkeliste",
+        packingList: "pakkeliste",
+        start: "Start dato",
+        end: "Slut dato",
 
     },
 
@@ -28,11 +29,13 @@ export const translations = {
         storage: "STORAGE",
         loading: "loading",
         noPackingListsFound: "No packing lists found",
-        date: "date",
-        end: "end",
         comment: "comment",
         quantity: "quantity",
         packed: "packed",
-        noEquipment: "No equipment added to this packing list"
+        noEquipment: "No equipment added to this packing list",
+        packingList: "packing List",
+        start: "Start date",
+        end: "End date",
+
     }
 }

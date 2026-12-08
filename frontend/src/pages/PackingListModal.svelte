@@ -37,12 +37,12 @@
 
             <div class="modal-details">
                 <p>
-                    <strong>start {t.date}:</strong>
+                    <strong>{t.start}:</strong>
                     {selectedPackingList.startDate}
                 </p>
 
                 <p>
-                    <strong>{t.end} {t.date}:</strong>
+                    <strong>{t.end}:</strong>
                     {selectedPackingList.endDate}
                 </p>
 

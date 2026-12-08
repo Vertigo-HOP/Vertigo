@@ -1,19 +1,24 @@
 <script>
     import { onMount } from "svelte";
+    import toastr from "toastr";
+    import "toastr/build/toastr.min.css";
     import "../styles/Modal.css";
 
     let showModal = $state(false);
     let newEquipment = $state({category: "", name: "", weight: "", brand: "", numberOfUnits: 0, repairUnits: 0, storagedUnits: 0});
     let categories = $state([]);
     let error = $state("");
+    let isLoading = $state(false);
     let { onCreated } = $props();
     const apiUrl = "http://localhost:8080";
 
-    function resetForm(){newEquipment = {category: "", name: "", weight: "", brand: "", numberOfUnits: 0, repairUnits: 0, storagedUnits: 0}};
+    function resetForm(){
+        newEquipment = {category: "", name: "", weight: "", brand: "", numberOfUnits: 0, repairUnits: 0, storagedUnits: 0}
+    };
 
     async function handleSubmit(event){
         event.preventDefault();
-        error = "";
+        isLoading = true;
 
         try{
             const token = localStorage.getItem("token");
@@ -33,15 +38,27 @@
                 }
             );
 
-            if(!response.ok){
-                throw new Error("Could not create equipment");
+            if (!response.ok) {
+                toastr.warning("Could not create equipment");
+                return;
             }
 
+            toastr.success("Equipment created!")
             resetForm();
             showModal = false;
-            await onCreated();
+
+            try{
+                await onCreated();
+            } catch (err){
+                console.error("Could not update equipment list:", err);
+                toastr.warning("Equipment was created, but the list could not be updated");
+            }
+
         } catch (err){
-            error = err.message;
+            console.error("Equipment creation failed:", err);
+            toastr.error("An error occurred while creating equipment")
+        } finally {
+            isLoading = false;
         }
     }
 
@@ -127,7 +144,7 @@
                 {/if}
 
                 <div class="modal-button">
-                    <button type="submit">Create equipment</button>
+                    <button type="submit" disabled={isLoading}>{isLoading ? "Creating..." : "Create equipment"}</button>
                     <button type="button" onclick={() => {showModal = false; resetForm();}}>
                         Cancel
                     </button>

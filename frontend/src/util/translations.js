@@ -16,7 +16,7 @@ export const translations = {
         packingList: "pakkeliste",
         start: "Start dato",
         end: "Slut dato",
-
+        users: "Brugere",
     },
 
     EN: {
@@ -36,6 +36,6 @@ export const translations = {
         packingList: "packing List",
         start: "Start date",
         end: "End date",
-
+        users: "Users",
     }
 }

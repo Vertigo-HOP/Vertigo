@@ -3,8 +3,10 @@
     import { translations} from "../util/translations.js";
     import { language } from "../stores/LanguageStore.js";
     import { clearAuth } from "../stores/AuthStore.js";
+    import { userInfo } from "../stores/AuthStore.js";
 
     $: t = translations[$language];
+
 
     function getActiveLinkProps({ isCurrent }) {
         if (isCurrent) {
@@ -38,6 +40,12 @@
         <Link to="/packing-lists" getProps={getActiveLinkProps}>
             {t.packingLists}
         </Link>
+
+        {#if $userInfo?.role === "ADMIN"}
+            <Link to="/users" getProps={getActiveLinkProps}>
+                {t.users}
+            </Link>
+        {/if}
     </nav>
 
     <div class="sidebar-footer">

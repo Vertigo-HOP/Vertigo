@@ -1,6 +1,6 @@
 <script>
   import { Router, Route } from 'svelte-routing';
-  import { token } from './stores/AuthStore.js';
+  import { token, userInfo } from './stores/AuthStore.js';
   import Forbidden from "./components/Forbidden.svelte";
   import NotFound from "./components/NotFound.svelte";
 
@@ -13,6 +13,7 @@
   import Dashboard from "./pages/Dashboard.svelte"
   import Equipment from "./pages/Equipment.svelte";
   import PackingLists from "./pages/PackingLists.svelte";
+  import Users from "./pages/Users.svelte";
 
 </script>
 <div class="layout-container">
@@ -38,6 +39,14 @@
 
           <Route path="/packing-lists">
             <PackingLists />
+          </Route>
+
+          <Route path="/users">
+            {#if $userInfo?.role === "ADMIN"}
+              <Users/>
+            {:else}
+              <Forbidden/>
+            {/if}
           </Route>
 
           <Route path="*">

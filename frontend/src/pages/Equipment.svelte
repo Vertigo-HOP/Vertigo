@@ -41,7 +41,7 @@
 
 <h1>{t.equipment}</h1>
 
-<CreateEquipment onCreated={loadEquipments()}/>
+<CreateEquipment onCreated={loadEquipments}/>
 
 {#if error}
     <p>{error}</p>

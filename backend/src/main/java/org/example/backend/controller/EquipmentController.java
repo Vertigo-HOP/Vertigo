@@ -3,6 +3,7 @@ package org.example.backend.controller;
 import jakarta.validation.Valid;
 import org.example.backend.dto.EquipmentRequestDTO;
 import org.example.backend.dto.EquipmentResponseDTO;
+import org.example.backend.model.Category;
 import org.example.backend.service.EquipmentService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -38,6 +39,12 @@ public class EquipmentController {
         List<EquipmentResponseDTO> reponse = equipmentService.readAllEquipments();
 
         return ResponseEntity.ok(reponse);
+    }
+
+    @GetMapping("/categories")
+    public ResponseEntity<List<Category>> readAllCategories(){
+        List<Category> response = equipmentService.readAllCategories();
+        return ResponseEntity.ok(response);
     }
 
 

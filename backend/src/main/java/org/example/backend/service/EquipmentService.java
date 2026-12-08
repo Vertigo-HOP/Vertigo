@@ -3,6 +3,7 @@ package org.example.backend.service;
 import org.example.backend.dto.EquipmentRequestDTO;
 import org.example.backend.dto.EquipmentResponseDTO;
 import org.example.backend.exception.ResourceNotFoundException;
+import org.example.backend.model.Category;
 import org.example.backend.model.Equipment;
 import org.example.backend.repository.IEquipmentRepository;
 import org.springframework.stereotype.Service;
@@ -56,6 +57,10 @@ public class EquipmentService {
                         equipment.getRepairUnits(), equipment.getStoragedUnits()
                 ))
                 .toList();
+    }
+
+    public List<Category> readAllCategories(){
+        return List.of(Category.values());
     }
 
 

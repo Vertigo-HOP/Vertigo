@@ -1,12 +1,25 @@
+
 <script>
-    import {onMount} from 'svelte';
+    import { onMount } from 'svelte';
+    import { language} from "../stores/LanguageStore.js";
+    import { translations } from "../util/translations.js";
+    $: t = translations[$language];
+
+    import PackingListModal from './PackingListModal.svelte';
+
 
     //const apiUrl = import.meta.env.VITE_API_URL;
     const apiUrl = "http://localhost:8080"
     let packingList = [];
     let error = "";
+    let loadingLists = true;
 
+    let selectedPackingList = null;
+    let showModal = false;
+    let loadingDetails = false;
+    let detailError = "";
 
+//viser pakkelisterne
     onMount(async () => {
         try {
             const token = localStorage.getItem("token");
@@ -33,38 +46,106 @@
             packingList = await response.json();
         } catch (err) {
             error = err.message;
+        }finally {
+            loadingLists = false;
         }
     });
+
+
+//åbner pakkelisten
+    async function openPackingList(id) {
+        showModal = true;
+        loadingDetails = true;
+        detailError = "";
+        selectedPackingList = null;
+
+        try {
+
+            const token = localStorage.getItem("token");
+
+            if(!token) {
+                throw new Error("You are not logged in");
+            }
+
+            const response = await fetch(
+                `${apiUrl}/api/packinglist/${id}`,
+                {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("could not get packing list details");
+            }
+
+            selectedPackingList = await response.json();
+
+        } catch (err) {
+            detailError = err.message;
+        } finally {
+            loadingDetails = false;
+        }
+
+    }
+
+
+    //pakkelisten bliver en knap
+    function handleCardKeydown(event, id) {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openPackingList(id);
+        }
+    }
+
+    // Lukker modalen ned
+    function closeModal(){
+        showModal = false;
+        selectedPackingList = null;
+    }
+
+
 </script>
 
 
-<h1>Packing lists</h1>
+<h1>{t.packingLists}</h1>
 
-{#if error}
+{#if loadingLists}
+    <p>{t.loading} {t.packingLists}...</p>
+
+{:else if error}
     <p>{error}</p>
 
 {:else if packingList.length === 0}
-    <p>No Packing lists found</p>
+    <p>{t.noPackingListsFound}</p>
 
 {:else}
     <div class="packing-list-container">
-        {#each packingList as packingList (packingList.packingListId)}
-            <div class="packing-list-card">
+        {#each packingList as item (item.packingListId)}
+            <div
+                    class="packing-list-card"
+                    role="button"
+                    tabindex="0"
+                    onclick={()=> openPackingList(item.packingListId)}
+                    onkeydown={(event) => handleCardKeydown(event, item.packingListId)}
+            >
                 <div class="packing-list-card-header">
                 <span class="status">
-                    {packingList.status}
+                    {item.status}
                 </span>
                 </div>
 
-                <h2>{packingList.title}</h2>
+                <h2>{item.title}</h2>
 
                 <div class="dates">
-                    <p>{packingList.startDate} - {packingList.endDate}</p>
+                    <p>{item.startDate} - {item.endDate}</p>
                 </div>
 
-                {#if packingList.comment}
+                {#if item.comment}
                     <div class="comment">
-                        <p>{packingList.comment}</p>
+                        <p>{item.comment}</p>
                     </div>
 
                 {/if}
@@ -74,6 +155,15 @@
     </div>
 
 {/if}
+{#if showModal}
+    <PackingListModal
+        selectedPackingList={selectedPackingList}
+        loadingDetails={loadingDetails}
+        detailError={detailError}
+        onClose={closeModal}
+    />
+
+    {/if}
 
 
 <!-- ----------------------- styling --------------------------- -->
@@ -93,9 +183,15 @@
     border-radius: 16px;
     padding: 20px;
     color: white;
+    cursor: pointer;
+    transition: transform 0.2s;
 }
 
-.card-header {
+.packing-list-card:hover {
+    transform: translateY(-4px);
+}
+
+.packing-list-card-header {
     margin-bottom: 20px;
 }
 

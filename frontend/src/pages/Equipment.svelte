@@ -2,7 +2,7 @@
     import { onMount } from 'svelte';
     import { language} from "../stores/LanguageStore.js";
     import { translations } from "../util/translations.js";
-    import CreateEquipment from "../components/CreateEquipment.svelte";
+    import CreateEquipmentModal from "../modals/CreateEquipmentModal.svelte";
 
     let t = $derived(translations[$language]);
 
@@ -41,7 +41,7 @@
 
 <h1>{t.equipment}</h1>
 
-<CreateEquipment onCreated={loadEquipments}/>
+<CreateEquipmentModal onCreated={loadEquipments}/>
 
 {#if error}
     <p>{error}</p>

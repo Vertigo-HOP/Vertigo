@@ -17,6 +17,16 @@ export const translations = {
         start: "Start dato",
         end: "Slut dato",
         users: "Brugere",
+        createList: "Ny Pakkeliste",
+        title: "Titel",
+        draft: "kladde",
+        creating: "opretter...",
+        create: "Opret Pakkeliste",
+        cancel: "Anullér",
+        notLoggedIn: "Du er ikke logget ind",
+        couldNotCreate: "Kunne ikke oprette pakkeliste",
+        couldNotGet: "Kunne ikke hente pakkelister",
+
     },
 
     EN: {
@@ -37,5 +47,15 @@ export const translations = {
         start: "Start date",
         end: "End date",
         users: "Users",
+        createList: "New packing list",
+        title: "Title",
+        draft: "draft",
+        creating: "creating...",
+        create: "Create packing list",
+        cancel: "Cancel",
+        notLoggedIn: "You are not logged in",
+        couldNotCreate: "Could not create packing list",
+        couldNotGet: "Could not get packing lists",
+
     }
 }

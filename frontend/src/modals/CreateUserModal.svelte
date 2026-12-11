@@ -5,20 +5,24 @@
     import "../styles/Error.css";
     import "../styles/Password.css";
     import {Eye, EyeOff} from "lucide-svelte";
-    //import {translations} from "../util/translations.js";
+
+    import {translations} from "../util/translations.js";
+    import { language } from "../stores/LanguageStore.js";
 
     let showModal = $state(false);
     let newUser = $state({mail: "", name: "", password: "", role: ""});
-    let error = $state([]);
+    let error = $state("");
     let isLoading = $state(false);
     let showPassword = $state(false);
     let { onCreated } = $props();
-   // let t = $derived(translations[$language]);
+    let t = $derived(translations[$language]);
 
     const apiUrl = "http://localhost:8080";
 
     function resetForm(){
         newUser = {mail: "", name: "", password: "", role: ""};
+        error = "";
+        showPassword = false;
     }
 
     async function handleSubmit(event){
@@ -29,7 +33,7 @@
             /[0-9]/.test(newUser.password);
 
         if (!passwordValid){
-            error = "Password must be at least 8 characters and contain an uppercase letter and a number.";
+            error = t.passwordRequirements;
             return;
         }
 
@@ -51,11 +55,11 @@
             );
 
             if(!response.ok){
-                toastr.warning("Could not create user");
+                toastr.warning(t.couldNotCreateUser);
                 return;
             }
 
-            toastr.success("User created")
+            toastr.success(t.userCreated)
             resetForm();
             showModal = false;
 
@@ -64,11 +68,11 @@
                 await onCreated();
             } catch (err) {
                 console.error("Could not update users list:", err);
-                toastr.warning("User was created, but the list could not be updated");
+                toastr.warning(t.couldNotUpdateUsers);
             }
         } catch (err) {
             console.error("User creation failed:", err);
-            toastr.error("An error occurred while creating user");
+            toastr.error(t.createUserError);
         } finally {
             isLoading = false;
         }
@@ -76,31 +80,31 @@
     }
 </script>
 
-<button onclick={() => showModal = true}>+ create user</button>
+<button onclick={() => showModal = true}>+ {t.createUser}</button>
 
 {#if showModal}
     <div class="modal-overlay">
         <div class="modal">
             <div class="modal-header">
-                <h2>Create user</h2>
+                <h2>{t.createUserTitle}</h2>
                 <button type="button" onclick={() => {showModal = false; resetForm();}}>x</button>
             </div>
 
-            <form onsubmit="{handleSubmit}">
+            <form onsubmit={handleSubmit}>
                 <div class="form-group">
-                    <label for="name">Name</label>
-                    <input type="text" id="name" bind:value={newUser.name} placeholder="Enter name" required/>
+                    <label for="name">{t.name}</label>
+                    <input type="text" id="name" bind:value={newUser.name} placeholder={t.enterName} required/>
                 </div>
 
                 <div class="form-group">
-                    <label for="mail">Mail</label>
-                    <input type="email" id="mail" bind:value={newUser.mail} placeholder="Enter mail" required/>
+                    <label for="mail">{t.mail}</label>
+                    <input type="email" id="mail" bind:value={newUser.mail} placeholder={t.enterMail} required/>
                 </div>
 
                 <div class="password-container">
                     <input
                             type={showPassword ? 'text' : 'password'}
-                            placeholder="Password"
+                            placeholder={t.enterPassword}
                             bind:value={newUser.password}
                             required
                     />
@@ -109,7 +113,7 @@
                             type="button"
                             class="toggle-password"
                             onclick={() => showPassword =! showPassword}
-                            aria-label={showPassword ? 'hide password' : 'show password'}>
+                            aria-label={showPassword ? t.hidePassword : t.showPassword}>
                         {#if showPassword}
                             <EyeOff size={20}/>
                         {:else}
@@ -119,11 +123,11 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="role">Role</label>
+                    <label for="role">{t.role}</label>
                     <select id="role" bind:value={newUser.role} required>
-                        <option value="" disabled>Choose role</option>
-                        <option value="ADMIN">Admin</option>
-                        <option value="EMPLOYEE">Employee</option>
+                        <option value="" disabled>{t.chooseRole}</option>
+                        <option value="ADMIN">{t.admin}</option>
+                        <option value="EMPLOYEE">{t.employee}</option>
                     </select>
                 </div>
 
@@ -132,8 +136,8 @@
                 {/if}
 
                 <div class="modal-button">
-                    <button type="submit" disabled={isLoading}>{isLoading ? "Creating..." : "Create user"}</button>
-                    <button type="button" onclick={() => {showModal = false; resetForm();}}>Cancel</button>
+                    <button type="submit" disabled={isLoading}>{isLoading ? t.creating : t.createUser}</button>
+                    <button type="button" onclick={() => {showModal = false; resetForm();}}>{t.cancel}</button>
                 </div>
 
             </form>

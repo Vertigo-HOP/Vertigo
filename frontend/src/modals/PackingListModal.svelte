@@ -2,15 +2,16 @@
     import {language} from "../stores/LanguageStore.js";
     import {translations} from "../util/translations.js";
 
-    $: t = translations[$language];
+    let t = $derived(translations[$language]);
 
 
-    export let selectedPackingList = null;
-    export let loadingDetails = false;
-    export let detailError = "";
+    let {
+        selectedPackingList,
+        loadingDetails,
+        detailError,
+        onClose
+    } = $props();
 
-
-    export let onClose;
 </script>
 
 <div class="modal-overlay">

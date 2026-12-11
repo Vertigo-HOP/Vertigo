@@ -3,12 +3,15 @@
     import "toastr/build/toastr.min.css";
     import "../styles/Modal.css";
     import "../styles/Error.css";
+    import "../styles/Password.css";
+    import {Eye, EyeOff} from "lucide-svelte";
     //import {translations} from "../util/translations.js";
 
     let showModal = $state(false);
     let newUser = $state({mail: "", name: "", password: "", role: ""});
     let error = $state([]);
     let isLoading = $state(false);
+    let showPassword = $state(false);
     let { onCreated } = $props();
    // let t = $derived(translations[$language]);
 
@@ -86,17 +89,33 @@
             <form onsubmit="{handleSubmit}">
                 <div class="form-group">
                     <label for="name">Name</label>
-                    <input id="name" bind:value={newUser.name} placeholder="Enter name" required/>
+                    <input type="text" id="name" bind:value={newUser.name} placeholder="Enter name" required/>
                 </div>
 
                 <div class="form-group">
                     <label for="mail">Mail</label>
-                    <input id="mail" bind:value={newUser.mail} placeholder="Enter mail" required/>
+                    <input type="email" id="mail" bind:value={newUser.mail} placeholder="Enter mail" required/>
                 </div>
 
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input id="password" bind:value={newUser.password} placeholder="Enter password" required/>
+                <div class="password-container">
+                    <input
+                            type={showPassword ? 'text' : 'password'}
+                            placeholder="Password"
+                            bind:value={newUser.password}
+                            required
+                    />
+
+                    <button
+                            type="button"
+                            class="toggle-password"
+                            onclick={() => showPassword =! showPassword}
+                            aria-label={showPassword ? 'hide password' : 'show password'}>
+                        {#if showPassword}
+                            <EyeOff size={20}/>
+                        {:else}
+                            <Eye size={20}/>
+                        {/if}
+                    </button>
                 </div>
 
                 <div class="form-group">

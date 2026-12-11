@@ -1,6 +1,7 @@
 <script>
     import toastr from "toastr";
     import "toastr/build/toastr.css";
+    import "../styles/Password.css";
     import { setAuth } from "../stores/AuthStore";
     import { Eye, EyeOff} from "lucide-svelte";
 
@@ -61,7 +62,7 @@
 
         <form onsubmit={handleLogin}>
             <input
-                type="text"
+                type="email"
                 placeholder="Email"
                 bind:value={mail}
                 autofocus
@@ -144,32 +145,4 @@
         color: #656A7C;
         font-size: small;
     }
-
-    .password-container {
-        position: relative;
-        width: 100%;
-    }
-
-    .password-container input {
-        width: 100%;
-        padding-right: 45px;
-        box-sizing: border-box;
-    }
-
-    .toggle-password {
-        position: absolute;
-        right: 12px;
-        top: 50%;
-        transform: translateY(-50%);
-        background: transparent;
-        border: none;
-        padding: 5px;
-        cursor: pointer;
-        color: #656A7C;
-    }
-
-    .toggle-password:hover {
-        background: transparent;
-    }
-
 </style>

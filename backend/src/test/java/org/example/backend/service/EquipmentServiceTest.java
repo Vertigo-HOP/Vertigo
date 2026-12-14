@@ -35,7 +35,7 @@ public class EquipmentServiceTest {
 
     @BeforeEach
     void setUp(){
-        request = new EquipmentRequestDTO(Category.HDMI_CABLES,
+        request = new EquipmentRequestDTO(Category.DATA,
                 "HDMI Cable",
                 0.2,
                 "Samsung",
@@ -46,7 +46,7 @@ public class EquipmentServiceTest {
         equipment = new Equipment();
         equipment.setEquipmentId(1);
         equipment.setName("HDMI Cable");
-        equipment.setCategory(Category.HDMI_CABLES);
+        equipment.setCategory(Category.DATA);
         equipment.setWeight(0.2);
         equipment.setBrand("Samsung");
         equipment.setNumberOfUnits(20);
@@ -56,7 +56,7 @@ public class EquipmentServiceTest {
         equipment2 = new Equipment();
         equipment2.setEquipmentId(2);
         equipment2.setName("ceiling lamp");
-        equipment2.setCategory(Category.LAMPS);
+        equipment2.setCategory(Category.FIXTURES);
         equipment2.setWeight(1.5);
         equipment2.setBrand("Bosch");
         equipment2.setNumberOfUnits(5);

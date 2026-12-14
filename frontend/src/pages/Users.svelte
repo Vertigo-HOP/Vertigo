@@ -1,5 +1,6 @@
 <script>
     import { onMount } from "svelte";
+    import CreateUserModal from "../modals/CreateUserModal.svelte";
 
     let users = $state([]);
     let loading = $state(true);
@@ -43,6 +44,8 @@
 
 <h1>Users</h1>
 <p>Manage system users</p>
+
+<CreateUserModal onCreated={loadUsers}/>
 
 {#if loading}
     <p>Loading users....</p>

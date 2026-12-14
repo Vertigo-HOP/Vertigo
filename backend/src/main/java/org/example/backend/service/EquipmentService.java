@@ -63,6 +63,33 @@ public class EquipmentService {
         return List.of(Category.values());
     }
 
+    public EquipmentResponseDTO updateEquipment(Integer equipmentId, EquipmentRequestDTO requestDTO){
+        Equipment equipment = equipmentRepository.findById(equipmentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Equipment not found with id: " + equipmentId));
+
+        equipment.setCategory(requestDTO.category());
+        equipment.setName(requestDTO.name());
+        equipment.setWeight(requestDTO.weight());
+        equipment.setRepairUnits(requestDTO.repairUnits());
+        equipment.setNumberOfUnits(requestDTO.numberOfUnits());
+        equipment.setBrand(requestDTO.brand());
+        equipment.setComment(requestDTO.comment());
+
+        equipmentRepository.save(equipment);
+
+         return new EquipmentResponseDTO(
+                equipment.getEquipmentId(),
+                equipment.getCategory(),
+                equipment.getName(),
+                equipment.getWeight(),
+                equipment.getBrand(),
+                equipment.getNumberOfUnits(),
+                equipment.getRepairUnits(),
+                equipment.getComment()
+        );
+
+    }
+
 
 
 }

@@ -26,6 +26,15 @@ export const translations = {
         notLoggedIn: "Du er ikke logget ind",
         couldNotCreate: "Kunne ikke oprette pakkeliste",
         couldNotGet: "Kunne ikke hente pakkelister",
+        equipmentName: "Udstyr",
+        category: "Kategori",
+        available: "Tilgængelig",
+        unavailable: "Utilgængeligt",
+        actions: "Handlinger",
+        couldNotGetEquipment: "Kunne ikke hente udstyr",
+        edit: "Rediger",
+        delete: "Slet",
+        units: "stk.",
 
     },
 
@@ -56,6 +65,15 @@ export const translations = {
         notLoggedIn: "You are not logged in",
         couldNotCreate: "Could not create packing list",
         couldNotGet: "Could not get packing lists",
+        equipmentName: "Equipment",
+        category: "Category",
+        available: "Available",
+        unavailable: "Unavailable",
+        actions: "Actions",
+        couldNotGetEquipment: "Could not get equipment",
+        edit: "Edit",
+        delete: "Delete",
+        units: "units",
 
     }
 }

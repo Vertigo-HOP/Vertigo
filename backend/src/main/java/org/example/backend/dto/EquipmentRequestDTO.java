@@ -24,7 +24,5 @@ public record EquipmentRequestDTO(@NotNull
                                   @PositiveOrZero
                                   Integer repairUnits,
 
-                                  @NotNull
-                                  @PositiveOrZero
-                                  Integer storagedUnits) {
+                                  String comment) {
 }

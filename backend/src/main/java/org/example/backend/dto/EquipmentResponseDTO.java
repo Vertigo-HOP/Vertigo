@@ -9,5 +9,5 @@ public record EquipmentResponseDTO(Integer equipmentId,
                                    String brand,
                                    Integer numberOfUnits,
                                    Integer repairUnits,
-                                   Integer storagedUnits) {
+                                   String comment) {
 }

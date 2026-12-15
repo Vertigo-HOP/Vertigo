@@ -28,13 +28,13 @@ public class EquipmentService {
         equipment.setWeight(request.weight());
         equipment.setNumberOfUnits(request.numberOfUnits());
         equipment.setRepairUnits(request.repairUnits());
-        equipment.setStoragedUnits(request.storagedUnits());
+        equipment.setComment(request.comment());
 
         Equipment createdEquipment = equipmentRepository.save(equipment);
 
         return new EquipmentResponseDTO(createdEquipment.getEquipmentId(), createdEquipment.getCategory(),
                 createdEquipment.getName(), createdEquipment.getWeight(), createdEquipment.getBrand(),
-                createdEquipment.getNumberOfUnits(), createdEquipment.getRepairUnits(), createdEquipment.getStoragedUnits());
+                createdEquipment.getNumberOfUnits(), createdEquipment.getRepairUnits(), createdEquipment.getComment());
 
     }
 
@@ -44,7 +44,7 @@ public class EquipmentService {
 
         return new EquipmentResponseDTO(equipment.getEquipmentId(), equipment.getCategory(),
                 equipment.getName(), equipment.getWeight(), equipment.getBrand(), equipment.getNumberOfUnits(),
-                equipment.getRepairUnits(), equipment.getStoragedUnits());
+                equipment.getRepairUnits(), equipment.getComment());
     }
 
     public List<EquipmentResponseDTO> readAllEquipments (){
@@ -54,13 +54,40 @@ public class EquipmentService {
                 .map(equipment -> new EquipmentResponseDTO(
                         equipment.getEquipmentId(), equipment.getCategory(), equipment.getName(),
                         equipment.getWeight(), equipment.getBrand(), equipment.getNumberOfUnits(),
-                        equipment.getRepairUnits(), equipment.getStoragedUnits()
+                        equipment.getRepairUnits(), equipment.getComment()
                 ))
                 .toList();
     }
 
     public List<Category> readAllCategories(){
         return List.of(Category.values());
+    }
+
+    public EquipmentResponseDTO updateEquipment(Integer equipmentId, EquipmentRequestDTO requestDTO){
+        Equipment equipment = equipmentRepository.findById(equipmentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Equipment not found with id: " + equipmentId));
+
+        equipment.setCategory(requestDTO.category());
+        equipment.setName(requestDTO.name());
+        equipment.setWeight(requestDTO.weight());
+        equipment.setRepairUnits(requestDTO.repairUnits());
+        equipment.setNumberOfUnits(requestDTO.numberOfUnits());
+        equipment.setBrand(requestDTO.brand());
+        equipment.setComment(requestDTO.comment());
+
+        equipmentRepository.save(equipment);
+
+         return new EquipmentResponseDTO(
+                equipment.getEquipmentId(),
+                equipment.getCategory(),
+                equipment.getName(),
+                equipment.getWeight(),
+                equipment.getBrand(),
+                equipment.getNumberOfUnits(),
+                equipment.getRepairUnits(),
+                equipment.getComment()
+        );
+
     }
 
 

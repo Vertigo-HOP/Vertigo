@@ -28,13 +28,13 @@ public class EquipmentService {
         equipment.setWeight(request.weight());
         equipment.setNumberOfUnits(request.numberOfUnits());
         equipment.setRepairUnits(request.repairUnits());
-        equipment.setStoragedUnits(request.storagedUnits());
+        equipment.setComment(request.comment());
 
         Equipment createdEquipment = equipmentRepository.save(equipment);
 
         return new EquipmentResponseDTO(createdEquipment.getEquipmentId(), createdEquipment.getCategory(),
                 createdEquipment.getName(), createdEquipment.getWeight(), createdEquipment.getBrand(),
-                createdEquipment.getNumberOfUnits(), createdEquipment.getRepairUnits(), createdEquipment.getStoragedUnits());
+                createdEquipment.getNumberOfUnits(), createdEquipment.getRepairUnits(), createdEquipment.getComment());
 
     }
 
@@ -44,7 +44,7 @@ public class EquipmentService {
 
         return new EquipmentResponseDTO(equipment.getEquipmentId(), equipment.getCategory(),
                 equipment.getName(), equipment.getWeight(), equipment.getBrand(), equipment.getNumberOfUnits(),
-                equipment.getRepairUnits(), equipment.getStoragedUnits());
+                equipment.getRepairUnits(), equipment.getComment());
     }
 
     public List<EquipmentResponseDTO> readAllEquipments (){
@@ -54,7 +54,7 @@ public class EquipmentService {
                 .map(equipment -> new EquipmentResponseDTO(
                         equipment.getEquipmentId(), equipment.getCategory(), equipment.getName(),
                         equipment.getWeight(), equipment.getBrand(), equipment.getNumberOfUnits(),
-                        equipment.getRepairUnits(), equipment.getStoragedUnits()
+                        equipment.getRepairUnits(), equipment.getComment()
                 ))
                 .toList();
     }

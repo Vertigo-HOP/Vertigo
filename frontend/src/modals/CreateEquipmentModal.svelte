@@ -5,7 +5,7 @@
     import "../styles/Modal.css";
 
     let showModal = $state(false);
-    let newEquipment = $state({category: "", name: "", weight: "", brand: "", numberOfUnits: 0, repairUnits: 0, storagedUnits: 0});
+    let newEquipment = $state({category: "", name: "", weight: "", brand: "", numberOfUnits: 0, repairUnits: 0, comment: ""});
     let categories = $state([]);
     let error = $state("");
     let isLoading = $state(false);
@@ -13,7 +13,7 @@
     const apiUrl = "http://localhost:8080";
 
     function resetForm(){
-        newEquipment = {category: "", name: "", weight: "", brand: "", numberOfUnits: 0, repairUnits: 0, storagedUnits: 0}
+        newEquipment = {category: "", name: "", weight: "", brand: "", numberOfUnits: 0, repairUnits: 0, comment: ""}
     };
 
     async function handleSubmit(event){
@@ -23,8 +23,7 @@
         try{
             const token = localStorage.getItem("token");
             const equipmentData = {...newEquipment, weight: newEquipment.weight === "" ? null : Number(newEquipment.weight),
-                numberOfUnits: Number(newEquipment.numberOfUnits), repairUnits: Number(newEquipment.repairUnits),
-                storagedUnits: Number(newEquipment.storagedUnits)};
+                numberOfUnits: Number(newEquipment.numberOfUnits), repairUnits: Number(newEquipment.repairUnits)};
 
             const response = await fetch(
                 `${apiUrl}/api/equipment/create`,
@@ -135,8 +134,8 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="storagedUnits">Stored units (remote)</label>
-                    <input id="storagedUnits" type="number" bind:value={newEquipment.storagedUnits} min="0" step="1" required/>
+                    <label for="comment">Comment</label>
+                    <textarea id="comment" bind:value={newEquipment.comment}></textarea>
                 </div>
 
                 {#if error}

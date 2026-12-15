@@ -41,7 +41,7 @@ public class EquipmentServiceTest {
                 "Samsung",
                 20,
                 0,
-                20);
+                "");
 
         equipment = new Equipment();
         equipment.setEquipmentId(1);
@@ -51,7 +51,7 @@ public class EquipmentServiceTest {
         equipment.setBrand("Samsung");
         equipment.setNumberOfUnits(20);
         equipment.setRepairUnits(0);
-        equipment.setStoragedUnits(20);
+        equipment.setComment("Test");
 
         equipment2 = new Equipment();
         equipment2.setEquipmentId(2);
@@ -61,7 +61,7 @@ public class EquipmentServiceTest {
         equipment2.setBrand("Bosch");
         equipment2.setNumberOfUnits(5);
         equipment2.setRepairUnits(1);
-        equipment2.setStoragedUnits(4);
+        equipment2.setComment("");
     }
 
     @Test
@@ -81,7 +81,7 @@ public class EquipmentServiceTest {
         assertEquals(equipment.getBrand(), result.brand());
         assertEquals(equipment.getNumberOfUnits(), result.numberOfUnits());
         assertEquals(equipment.getRepairUnits(), result.repairUnits());
-        assertEquals(equipment.getStoragedUnits(), result.storagedUnits());
+        assertEquals(equipment.getComment(), result.comment());
 
         verify(equipmentRepository, times(1)).save(any(Equipment.class));
     }
@@ -116,7 +116,7 @@ public class EquipmentServiceTest {
         assertEquals(equipment.getBrand(), result.brand());
         assertEquals(equipment.getNumberOfUnits(), result.numberOfUnits());
         assertEquals(equipment.getRepairUnits(), result.repairUnits());
-        assertEquals(equipment.getStoragedUnits(), result.storagedUnits());
+        assertEquals(equipment.getComment(), result.comment());
 
         verify(equipmentRepository).findById(1);
     }
@@ -152,7 +152,7 @@ public class EquipmentServiceTest {
         assertEquals(equipment.getBrand(), result.get(0).brand());
         assertEquals(equipment.getNumberOfUnits(), result.get(0).numberOfUnits());
         assertEquals(equipment.getRepairUnits(), result.get(0).repairUnits());
-        assertEquals(equipment.getStoragedUnits(), result.get(0).storagedUnits());
+        assertEquals(equipment.getComment(), result.get(0).comment());
 
         assertEquals(equipment2.getEquipmentId(), result.get(1).equipmentId());
         assertEquals(equipment2.getCategory(), result.get(1).category());
@@ -161,7 +161,7 @@ public class EquipmentServiceTest {
         assertEquals(equipment2.getBrand(), result.get(1).brand());
         assertEquals(equipment2.getNumberOfUnits(), result.get(1).numberOfUnits());
         assertEquals(equipment2.getRepairUnits(), result.get(1).repairUnits());
-        assertEquals(equipment2.getStoragedUnits(), result.get(1).storagedUnits());
+        assertEquals(equipment2.getComment(), result.get(1).comment());
 
         verify(equipmentRepository, times(1)).findAll();
     }

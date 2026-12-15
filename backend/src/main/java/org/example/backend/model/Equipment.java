@@ -38,8 +38,6 @@ public class Equipment {
     @PositiveOrZero
     private Integer repairUnits;
 
-    @NotNull
-    @PositiveOrZero
-    private Integer storagedUnits;
+    private String comment;
 
 }

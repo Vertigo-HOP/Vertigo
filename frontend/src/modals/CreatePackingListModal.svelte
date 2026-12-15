@@ -101,7 +101,7 @@
             {/if}
 
             <button type="submit" disabled={loading}>
-                {loading ? t.creating : t.create}
+                {loading ? t.creating : t.createPackingList}
             </button>
 
             <button type="button" onclick={onClose}>

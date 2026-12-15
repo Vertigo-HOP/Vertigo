@@ -2,6 +2,7 @@ package org.example.backend.service;
 
 import org.example.backend.dto.UserRequestDTO;
 import org.example.backend.dto.UserResponseDTO;
+import org.example.backend.exception.ResourceNotFoundException;
 import org.example.backend.model.Role;
 import org.example.backend.model.User;
 import org.example.backend.repository.IUserRepository;
@@ -11,9 +12,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -120,4 +125,41 @@ public class UserServiceTest {
         verify(userRepository).findAll();
     }
 
+    @Test
+    void deleteUserSuccess(){
+        // arrange
+        User admin = user;
+
+        User userToDelete = new User();
+        userToDelete.setUserId(2);
+        userToDelete.setMail("emp@test.com");
+
+        Authentication authentication = new UsernamePasswordAuthenticationToken("test@example.com", null);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+
+        when(userRepository.findById(2)).thenReturn(Optional.of(userToDelete));
+        when(userRepository.findByMail("test@example.com")).thenReturn(Optional.of(admin));
+
+        // act
+        userService.deleteUser(2);
+
+        // assert
+        verify(userRepository, times(1)).findById(2);
+        verify(userRepository, times(1)).findByMail("test@example.com");
+        verify(userRepository, times(1)).delete(userToDelete);
+
+        SecurityContextHolder.clearContext();
+    }
+
+    @Test
+    void deleteUserFail(){
+        // arrange
+        when(userRepository.findById(2)).thenReturn(Optional.empty());
+
+        // act & assert
+        assertThrows(ResourceNotFoundException.class, () -> {userService.deleteUser(2);});
+
+        verify(userRepository, times(1)).findById(2);
+        verify(userRepository, never()).delete(any(User.class));
+    }
 }

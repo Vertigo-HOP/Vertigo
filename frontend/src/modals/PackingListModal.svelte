@@ -1,6 +1,7 @@
 <script>
     import {language} from "../stores/LanguageStore.js";
     import {translations} from "../util/translations.js";
+    import {onMount} from "svelte";
 
     let t = $derived(translations[$language]);
 
@@ -9,8 +10,92 @@
         selectedPackingList,
         loadingDetails,
         detailError,
-        onClose
+        onClose,
+        onEquipmentAdded
     } = $props();
+
+
+    const apiUrl = "http://localhost:8080";
+
+    let equipmentList = $state([]);
+    let loadingEquipment = $state(true);
+    let equipmentError = $state("");
+    let selectedEquipmentId = $state("");
+
+    let selectedQuantity = $state(1);
+    let addingEquipment = $state(false);
+
+
+    onMount(async () => {
+        try {
+            const token = localStorage.getItem("token");
+            if (!token) {
+                throw new Error(t.notLoggedIn);
+            }
+
+            const response = await fetch(`${apiUrl}/api/equipment/equipments`, {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(t.couldNotGetE);
+            }
+
+            equipmentList = await response.json();
+
+
+        } catch (err) {
+            equipmentError = err.message;
+        } finally {
+            loadingEquipment = false;
+        }
+    });
+
+    async function addEquipment() {
+        if (!selectedEquipmentId || selectedQuantity < 1) {
+            return;
+        }
+
+        addingEquipment = true;
+
+        try {
+            const token = localStorage.getItem("token");
+
+
+            const response = await fetch(
+                `${apiUrl}/api/packinglist/${selectedPackingList.packingListID}/equipment`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        equipmentId: Number(selectedEquipmentId),
+                        quantity: Number(selectedQuantity)
+                    })
+                }
+            );
+
+
+            if (!response.ok) {
+                throw new Error(t.couldNotAddE);
+            }
+
+            await onEquipmentAdded();
+            selectedEquipmentId = "";
+            selectedQuantity = 1;
+
+        }catch (err) {
+            console.error(err);
+            equipmentError = err.message;
+        } finally {
+            addingEquipment = false;
+        }
+    }
 
 </script>
 
@@ -54,6 +139,49 @@
             </div>
 
             <h3>{t.equipment}</h3>
+            {#if loadingEquipment}
+                <p>{t.loadingE}...</p>
+
+            {:else if equipmentError}
+                <p>{equipmentError}</p>
+
+            {:else}
+                <div class="add-equipment">
+                    <div class="form-group">
+
+                        <label for="equipment">{t.chooseE}</label>
+
+                        <select id="equipment" bind:value={selectedEquipmentId}>
+                            <option value="">{t.chooseE}...</option>
+
+                            {#each equipmentList as equipment (equipment.equipmentId)}
+                                <option value={equipment.equipmentId}>
+                                    {equipment.name} ({equipment.numberOfUnits} {t.units})
+                                </option>
+                            {/each}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="quantity">{t.quantity}</label>
+
+                        <input
+                                id="quantity"
+                                type="number"
+                                min="1"
+                                step="1"
+                                bind:value={selectedQuantity}
+                        />
+                    </div>
+
+                    <button
+                            onclick={addEquipment}
+                            disabled={!selectedEquipmentId || addingEquipment}
+                    >
+                        {addingEquipment ? t.adding : t.add}
+                    </button>
+                </div>
+            {/if}
 
             {#if !selectedPackingList.equipment || selectedPackingList.equipment.length === 0}
                 <p>{t.noEquipment}.</p>

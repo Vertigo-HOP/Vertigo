@@ -99,6 +99,37 @@
     }
 
 
+    // genindlæser pakkeliste efter tilføjelse af udstyr
+    async function refreshSelectedPackingList() {
+        try {
+            const token = localStorage.getItem("token");
+            const id =  selectedPackingList?.packingListID;
+
+            if (!id) {
+                throw new Error(t.CouldNotFindListID);
+            }
+
+            const response = await fetch(
+                `${apiUrl}/api/packinglist/${id}`,
+                {
+                    method: "GET",
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(t.CouldNotRefresh);
+            }
+
+            selectedPackingList = await response.json();
+        } catch (err) {
+            detailError = err.message;
+        }
+    }
+
+
     //pakkelisten bliver en knap
     function handleCardKeydown(event, id) {
         if (event.key === "Enter" || event.key === " ") {
@@ -213,6 +244,7 @@
             loadingDetails={loadingDetails}
             detailError={detailError}
             onClose={closeModal}
+            onEquipmentAdded={refreshSelectedPackingList}
     />
 
 {/if}

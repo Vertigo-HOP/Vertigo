@@ -55,6 +55,11 @@ export const translations = {
         userCreated: "Bruger oprettet!",
         couldNotUpdateUsers: "Brugeren blev oprettet, men brugerlisten kunne ikke opdateres",
         createUserError: "Der opstod en fejl ved oprettelse af bruger",
+        equipmentCreated: "Udstyr oprettet!",
+        couldNotCreateEquipment: "Kunne ikke oprette udstyr",
+        couldNotGetCategories: "Kunne ikke hente kategorier",
+        equipmentCreatedButListNotUpdated: "Udstyret blev oprettet, men udstyrslisten kunne ikke opdateres",
+        equipmentCreateError: "Der opstod en fejl ved oprettelse af udstyr",
     },
 
     EN: {
@@ -112,6 +117,20 @@ export const translations = {
         userCreated: "User created!",
         couldNotUpdateUsers: "User was created, but the user list could not be updated",
         createUserError: "An error occurred while creating user",
-
+        weight: "Weight (kg)",
+        brand: "Brand",
+        numberOfUnits: "Number of units",
+        repairUnits: "Units for repair",
+        chooseCategory: "Choose category",
+        enterWeight: "Enter weight",
+        enterBrand: "Enter brand",
+        createEquipment: "Create equipment",
+        saveChanges: "Save changes",
+        saving: "Saving...",
+        equipmentCreated: "Equipment created!",
+        couldNotCreateEquipment: "Could not create equipment",
+        couldNotGetCategories: "Could not get categories",
+        equipmentCreatedButListNotUpdated: "Equipment was created, but the equipment list could not be updated",
+        equipmentCreateError: "An error occurred while creating equipment",
     }
 }

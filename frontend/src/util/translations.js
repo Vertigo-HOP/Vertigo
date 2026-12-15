@@ -60,6 +60,20 @@ export const translations = {
         couldNotGetCategories: "Kunne ikke hente kategorier",
         equipmentCreatedButListNotUpdated: "Udstyret blev oprettet, men udstyrslisten kunne ikke opdateres",
         equipmentCreateError: "Der opstod en fejl ved oprettelse af udstyr",
+        weight: "Vægt (kg)",
+        brand: "Mærke",
+        numberOfUnits: "Antal enheder",
+        repairUnits: "Antal til reparation",
+        chooseCategory: "Vælg kategori",
+        enterWeight: "Indtast vægt",
+        enterBrand: "Indtast mærke",
+        createEquipment: "Opret udstyr",
+        saveChanges: "Gem ændringer",
+        saving: "Gemmer...",
+        couldNotUpdateEquipment: "Kunne ikke opdatere udstyr",
+        equipmentUpdated: "Udstyr opdateret!",
+        equipmentUpdatedButListNotUpdated: "Udstyret blev opdateret, men udstyrslisten kunne ikke opdateres",
+        equipmentUpdateError: "Der opstod en fejl ved opdatering af udstyr",
     },
 
     EN: {
@@ -132,5 +146,9 @@ export const translations = {
         couldNotGetCategories: "Could not get categories",
         equipmentCreatedButListNotUpdated: "Equipment was created, but the equipment list could not be updated",
         equipmentCreateError: "An error occurred while creating equipment",
+        couldNotUpdateEquipment: "Could not update equipment",
+        equipmentUpdated: "Equipment updated!",
+        equipmentUpdatedButListNotUpdated: "Equipment was updated, but the equipment list could not be updated",
+        equipmentUpdateError: "An error occurred while updating equipment",
     }
 }

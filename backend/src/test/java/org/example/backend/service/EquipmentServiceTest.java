@@ -178,5 +178,44 @@ public class EquipmentServiceTest {
 
     }
 
+    @Test
+    void updateEquipmentSuccess(){
+        // arrange
+        EquipmentRequestDTO updateRequest = new EquipmentRequestDTO( Category.DATA, "HDMI Cable",
+                0.2, "Samsung", 20, 0, "New comment");
+
+        when(equipmentRepository.findById(1)).thenReturn(Optional.of(equipment));
+        when(equipmentRepository.save(any(Equipment.class))).thenReturn(equipment);
+
+        // act
+        EquipmentResponseDTO result = equipmentService.updateEquipment(1, updateRequest);
+
+        assertEquals("New comment", result.comment());
+        assertEquals("HDMI Cable", result.name());
+        assertEquals(Category.DATA, result.category());
+        assertEquals(0.2, result.weight());
+        assertEquals("Samsung", result.brand());
+        assertEquals(20, result.numberOfUnits());
+        assertEquals(0, result.repairUnits());
+
+        // assert
+        verify(equipmentRepository, times(1)).findById(1);
+        verify(equipmentRepository, times(1)).save(any(Equipment.class));
+    }
+
+    @Test
+    void updateEquipmentFail(){
+        // arrange
+        when(equipmentRepository.findById(10)).thenReturn(Optional.empty());
+
+        // act & assert
+        assertThrows(ResourceNotFoundException.class, () -> {equipmentService.updateEquipment(10, request);});
+
+        verify(equipmentRepository, times(1)).findById(10);
+        verify(equipmentRepository, never()).save(any(Equipment.class));
+
+
+    }
+
 
 }

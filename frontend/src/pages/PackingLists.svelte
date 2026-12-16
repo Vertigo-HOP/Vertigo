@@ -52,7 +52,7 @@
 
         try {
 
-            const response = await apiFetch("/api/packinglist/${id}", {
+            const response = await apiFetch(`/api/packinglist/${id}`, {
                 method: "GET"
             });
 
@@ -74,22 +74,16 @@
     // genindlæser pakkeliste efter tilføjelse af udstyr
     async function refreshSelectedPackingList() {
         try {
-            const token = localStorage.getItem("token");
             const id =  selectedPackingList?.packingListID;
 
             if (!id) {
                 throw new Error(t.CouldNotFindListID);
             }
 
-            const response = await fetch(
-                `${apiUrl}/api/packinglist/${id}`,
-                {
-                    method: "GET",
-                    headers: {
-                        "Authorization": `Bearer ${token}`
-                    }
-                }
-            );
+            const response = await apiFetch(`/api/packinglist/${id}`, {
+                method: "GET"
+            });
+
 
             if (!response.ok) {
                 throw new Error(t.CouldNotRefresh);

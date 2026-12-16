@@ -1,7 +1,7 @@
 <script>
     import {language} from "../stores/LanguageStore.js";
     import {translations} from "../util/translations.js";
-    import "../styles/Modal.css";
+    import "../styles/modal.css";
     import toastr from "toastr";
 
 

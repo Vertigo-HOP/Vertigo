@@ -120,7 +120,7 @@ export const translations = {
         add: "add to packing list",
         couldNotAddE: "Could not add equipment",
         CouldNotFindListID: "Could not find packing list ID",
-        CouldNotRefresh: "Could not refresh packing list"
+        CouldNotRefresh: "Could not refresh packing list",
 
         equipmentName: "Equipment",
         category: "Category",

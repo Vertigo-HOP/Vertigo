@@ -1,9 +1,9 @@
 <script>
     import toastr from "toastr";
     import "toastr/build/toastr.min.css";
-    import "../styles/Modal.css";
-    import "../styles/Error.css";
-    import "../styles/Password.css";
+    import "../styles/modal.css";
+    import "../styles/error.css";
+    import "../styles/password.css";
     import {Eye, EyeOff} from "lucide-svelte";
 
     import {translations} from "../util/translations.js";

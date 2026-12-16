@@ -1,0 +1,16 @@
+:root{
+
+    /* Background */
+    --color-background: #0D0F16;
+    --color-background-secondary: #10131C;
+    --color-surface: #292E42;
+
+    /* Primary colors */
+    --color-primary: #9DA9FF;
+    --color-primary-hover: #8E9AF7;
+
+    /* Text */
+    --color-text-primary: #EFF0F5;
+    --color-text-secondary: #656A7C;
+
+}

@@ -47,5 +47,11 @@ public class EquipmentController {
         return ResponseEntity.ok(response);
     }
 
+    @PutMapping("/update/{equipmentId}")
+    public ResponseEntity<EquipmentResponseDTO> updateEquipment (@Valid @PathVariable Integer equipmentId, @RequestBody EquipmentRequestDTO request){
+        EquipmentResponseDTO response = equipmentService.updateEquipment(equipmentId, request);
+        return ResponseEntity.ok(response);
+    }
+
 
 }

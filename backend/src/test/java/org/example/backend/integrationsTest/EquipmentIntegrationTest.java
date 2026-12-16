@@ -37,7 +37,7 @@ public class EquipmentIntegrationTest {
     @Test
     void createEquipmentSuccess() throws Exception{
         // arrange
-        EquipmentRequestDTO request = new EquipmentRequestDTO(Category.POWER, "Power Cable 20m", 2.0, "Schuko", 10, 0, 10);
+        EquipmentRequestDTO request = new EquipmentRequestDTO(Category.POWER, "Power Cable 20m", 2.0, "Schuko", 10, 0, "");
 
         // act
         mockMvc.perform(post("/api/equipment/create")

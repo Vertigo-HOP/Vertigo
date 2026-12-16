@@ -3,18 +3,29 @@
     import toastr from "toastr";
     import "toastr/build/toastr.min.css";
     import "../styles/Modal.css";
+    import EquipmentForm from "../components/EquipmentForm.svelte";
+    import { language } from "../stores/LanguageStore";
+    import { translations } from "../util/translations.js";
+
+    let t = $derived(translations[$language]);
     import {apiFetch} from "../services/Api.js";
 
     let showModal = $state(false);
-    let newEquipment = $state({category: "", name: "", weight: "", brand: "", numberOfUnits: 0, repairUnits: 0, storagedUnits: 0});
+    let newEquipment = $state({category: "", name: "", weight: "", brand: "", numberOfUnits: 0, repairUnits: 0, comment: ""});
     let categories = $state([]);
     let error = $state("");
     let isLoading = $state(false);
     let { onCreated } = $props();
+    const apiUrl = "http://localhost:8080";
 
     function resetForm(){
-        newEquipment = {category: "", name: "", weight: "", brand: "", numberOfUnits: 0, repairUnits: 0, storagedUnits: 0}
+        newEquipment = {category: "", name: "", weight: "", brand: "", numberOfUnits: 0, repairUnits: 0, comment: ""}
     };
+
+    function closeModal(){
+        showModal = false;
+        resetForm();
+    }
 
     async function handleSubmit(event){
         event.preventDefault();
@@ -22,8 +33,7 @@
 
         try {
             const equipmentData = {...newEquipment, weight: newEquipment.weight === "" ? null : Number(newEquipment.weight),
-                numberOfUnits: Number(newEquipment.numberOfUnits), repairUnits: Number(newEquipment.repairUnits),
-                storagedUnits: Number(newEquipment.storagedUnits)};
+                numberOfUnits: Number(newEquipment.numberOfUnits), repairUnits: Number(newEquipment.repairUnits)};
 
             const response = await apiFetch("/api/equipment/create", {
                 method: "POST",
@@ -34,11 +44,11 @@
             });
 
             if (!response.ok) {
-                toastr.warning("Could not create equipment");
+                toastr.warning(t.couldNotCreateEquipment);
                 return;
             }
 
-            toastr.success("Equipment created!")
+            toastr.success(t.equipmentCreated)
             resetForm();
             showModal = false;
 
@@ -46,12 +56,12 @@
                 await onCreated();
             } catch (err){
                 console.error("Could not update equipment list:", err);
-                toastr.warning("Equipment was created, but the list could not be updated");
+                toastr.warning(t.equipmentCreatedButListNotUpdated);
             }
 
         } catch (err){
             console.error("Equipment creation failed:", err);
-            toastr.error("An error occurred while creating equipment")
+            toastr.error(t.equipmentCreateError);
         } finally {
             isLoading = false;
         }
@@ -68,8 +78,8 @@
             }
 
             categories = await response.json();
-        } catch (err){
-            error = err.message;
+        } catch{
+            error = t.couldNotGetCategories
         }
     })
 </script>
@@ -80,66 +90,17 @@
     <div class="modal-overlay">
         <div class="modal">
             <div class="modal-header">
-                <h2>Create new equipment</h2>
+                <h2>{t.createEquipment}</h2>
                 <button type="button" onclick={() => {showModal = false; resetForm();}}>
                     ✕
                 </button>
             </div>
 
-            <form onsubmit={handleSubmit}>
-                <div class="form-group">
-                    <label for="category">Category</label>
-                    <select id="category" bind:value={newEquipment.category} required>
-                        <option value="" disabled>Choose category</option>
-                        {#each categories as category}
-                            <option value={category}>{category}</option>
-                        {/each}
-                    </select>
-                </div>
+            {#if error}
+                <p class="error-message">{error}</p>
+            {/if}
 
-                <div class="form-group">
-                    <label for="name">Name</label>
-                    <input id="name" type="text" bind:value={newEquipment.name} placeholder="Enter name" required />
-                </div>
-
-                <div class="form-group">
-                    <label for="weight">Weight (kg)</label>
-                    <input id="weight" type="number" bind:value={newEquipment.weight} min="0" step="any" placeholder="Enter weight"/>
-                </div>
-
-                <div class="form-group">
-                    <label for="brand">Brand</label>
-                    <input id="brand" type="text" bind:value={newEquipment.brand} placeholder="Enter brand"/>
-                </div>
-
-                <div class="form-group">
-                    <label for="numberOfUnits">Number of units</label>
-                    <input id="numberOfUnits" type="number" bind:value={newEquipment.numberOfUnits} min="0" step="1" required/>
-                </div>
-
-                <div class="form-group">
-                    <label for="repairUnits">Units for repair</label>
-                    <input id="repairUnits" type="number" bind:value={newEquipment.repairUnits} min="0" step="1" required/>
-                </div>
-
-                <div class="form-group">
-                    <label for="storagedUnits">Stored units (remote)</label>
-                    <input id="storagedUnits" type="number" bind:value={newEquipment.storagedUnits} min="0" step="1" required/>
-                </div>
-
-                {#if error}
-                    <p class="error-message">{error}</p>
-                {/if}
-
-                <div class="modal-button">
-                    <button type="submit" disabled={isLoading}>{isLoading ? "Creating..." : "Create equipment"}</button>
-                    <button type="button" onclick={() => {showModal = false; resetForm();}}>
-                        Cancel
-                    </button>
-                </div>
-            </form>
-
-
+            <EquipmentForm equipment={newEquipment} categories={categories} onSubmit={handleSubmit} onCancel={closeModal} submitLabel="createEquipment" isLoading={isLoading}/>
 
         </div>
     </div>

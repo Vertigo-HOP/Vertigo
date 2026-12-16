@@ -1,10 +1,6 @@
 <script>
     import toastr from "toastr";
     import "toastr/build/toastr.css";
-    import "../styles/password.css";
-    import "../styles/colors.css";
-    import "../styles/global.css";
-    import "../styles/component.css";
     import { setAuth } from "../stores/AuthStore";
     import { Eye, EyeOff} from "lucide-svelte";
 

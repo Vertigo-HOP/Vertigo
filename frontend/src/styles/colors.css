@@ -13,4 +13,30 @@
     --color-text-primary: #EFF0F5;
     --color-text-secondary: #656A7C;
 
+    /* Status colors */
+    --color-availability: #A4E5D0;
+    --color-unavailable: #E58A9B;
+
+    /* Category colors */
+    --color-category-foh: #D8BC75;
+    --color-category-foh-bg: #D8BC751F;
+
+    --color-category-fixtures: #D77C9D;
+    --color-category-fixtures-bg: #D77C9D1F;
+
+    --color-category-power: #E69A78;
+    --color-category-power-bg: #E69A781F;
+
+    --color-category-data: #78A9DB;
+    --color-category-data-bg: #78A9DB1F;
+
+    --color-category-tools: #80B9A5;
+    --color-category-tools-bg: #80B9A51F;
+
+    --color-category-stands: #A99ADD;
+    --color-category-stands-bg: #A99ADD1F;
+
+    --color-category-brackets: #8FA6B8;
+    --color-category-brackets-bg: #8FA6B81F;
+
 }

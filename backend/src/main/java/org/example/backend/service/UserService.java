@@ -76,6 +76,11 @@ public class UserService {
         User userToDelete = userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new AccessDeniedException("User is not authenticated");
+        }
+
         String authenticatedMail = authentication.getName();
 
         User authenticatedUser = userRepository.findByMail(authenticatedMail).orElseThrow(() -> new ResourceNotFoundException("Authenticated user not found with mail: " + authenticatedMail));

@@ -6,9 +6,9 @@
     import EquipmentForm from "../components/EquipmentForm.svelte";
     import { language } from "../stores/LanguageStore";
     import { translations } from "../util/translations.js";
+    import {apiFetch} from "../services/Api.js";
 
     let t = $derived(translations[$language]);
-    import {apiFetch} from "../services/Api.js";
 
     let showModal = $state(false);
     let newEquipment = $state({category: "", name: "", weight: "", brand: "", numberOfUnits: 0, repairUnits: 0, comment: ""});
@@ -16,7 +16,6 @@
     let error = $state("");
     let isLoading = $state(false);
     let { onCreated } = $props();
-    const apiUrl = "http://localhost:8080";
 
     function resetForm(){
         newEquipment = {category: "", name: "", weight: "", brand: "", numberOfUnits: 0, repairUnits: 0, comment: ""}

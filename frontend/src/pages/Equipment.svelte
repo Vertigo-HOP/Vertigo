@@ -3,6 +3,7 @@
     import { language} from "../stores/LanguageStore.js";
     import { translations } from "../util/translations.js";
     import CreateEquipmentModal from "../modals/CreateEquipmentModal.svelte";
+    import UpdateEquipmentModal from "../modals/UpdateEquipmentModal.svelte";
 
     let t = $derived(translations[$language]);
 
@@ -11,6 +12,19 @@
     let equipment = $state([]);
     let loading = $state(true);
     let error = $state("");
+
+    let selectedEquipment = $state(null);
+    let showUpdateModal = $state(false);
+
+    function openUpdateModal(item){
+        selectedEquipment = item;
+        showUpdateModal = true;
+    }
+
+    function closeUpdateModal(){
+        showUpdateModal = false;
+        selectedEquipment = null;
+    }
 
     async function loadEquipments(){
         try {
@@ -47,6 +61,10 @@
 
 <CreateEquipmentModal onCreated={loadEquipments}/>
 
+{#if showUpdateModal && selectedEquipment}
+    <UpdateEquipmentModal equipment={selectedEquipment} onUpdated={loadEquipments} onClose={closeUpdateModal}/>
+{/if}
+
 {#if loading}
     <p>{t.loading}</p>
 {:else if error}
@@ -72,7 +90,7 @@
                 <td>{item.numberOfUnits - item.repairUnits} / {item.numberOfUnits} </td>
                 <td>{item.repairUnits} {t.units}</td>
                 <td>
-                    <button>{t.edit}</button>
+                    <button onclick={() => openUpdateModal(item)}>{t.edit}</button>
                     <button>{t.delete}</button>
                 </td>
             </tr>

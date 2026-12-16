@@ -3,6 +3,7 @@
     import toastr from "toastr";
     import "toastr/build/toastr.min.css";
     import "../styles/Modal.css";
+    import {apiFetch} from "../services/Api.js";
 
     let showModal = $state(false);
     let newEquipment = $state({category: "", name: "", weight: "", brand: "", numberOfUnits: 0, repairUnits: 0, storagedUnits: 0});
@@ -10,7 +11,6 @@
     let error = $state("");
     let isLoading = $state(false);
     let { onCreated } = $props();
-    const apiUrl = "http://localhost:8080";
 
     function resetForm(){
         newEquipment = {category: "", name: "", weight: "", brand: "", numberOfUnits: 0, repairUnits: 0, storagedUnits: 0}
@@ -20,23 +20,18 @@
         event.preventDefault();
         isLoading = true;
 
-        try{
-            const token = localStorage.getItem("token");
+        try {
             const equipmentData = {...newEquipment, weight: newEquipment.weight === "" ? null : Number(newEquipment.weight),
                 numberOfUnits: Number(newEquipment.numberOfUnits), repairUnits: Number(newEquipment.repairUnits),
                 storagedUnits: Number(newEquipment.storagedUnits)};
 
-            const response = await fetch(
-                `${apiUrl}/api/equipment/create`,
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        'Authorization': `Bearer ${token}`
-                    },
-                    body: JSON.stringify(equipmentData)
-                }
-            );
+            const response = await apiFetch("/api/equipment/create", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(equipmentData)
+            });
 
             if (!response.ok) {
                 toastr.warning("Could not create equipment");
@@ -63,17 +58,10 @@
     }
 
     onMount(async () => {
-        try{
-            const token = localStorage.getItem("token");
-
-            const response = await fetch(
-                `${apiUrl}/api/equipment/categories`,
-                {
-                    method: "GET",
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    }
-                });
+        try {
+            const response = await apiFetch("/api/equipment/categories", {
+                method: "GET"
+            });
 
             if(!response.ok){
                 throw new Error("Could not get categories")

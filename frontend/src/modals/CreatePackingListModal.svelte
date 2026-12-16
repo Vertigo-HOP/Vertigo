@@ -3,11 +3,10 @@
     import {translations} from "../util/translations.js";
     import "../styles/Modal.css";
     import toastr from "toastr";
+    import {apiFetch} from "../services/Api.js";
 
 
     let t = $derived(translations[$language]);
-
-    const apiUrl = "http://localhost:8080";
 
     let {onClose, onCreated} = $props();
 
@@ -25,11 +24,6 @@
         error = "";
 
         try {
-            const token = localStorage.getItem("token");
-
-            if (!token) {
-                throw new Error(t.notLoggedIn);
-            }
 
             const requestData = {
                 title: title,
@@ -39,17 +33,13 @@
                 comment: comment
             };
 
-            const response = await fetch(
-                `${apiUrl}/api/packinglist/create`,
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Authorization": `Bearer ${token}`
-                    },
-                    body: JSON.stringify(requestData)
-                }
-            );
+            const response = await apiFetch("/api/packinglist/create", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(requestData)
+            });
 
             if (!response.ok) {
                 throw new Error(t.couldNotCreate);

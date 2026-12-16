@@ -137,4 +137,72 @@ public class PackingListService {
                 equipment
         );
     }
+
+    @Transactional//(readOnly = true)
+    public PackingListDetailsResponseDTO updatePackingList(
+         Integer packingListId,
+         PackingListUpdateRequestDTO requestDTO) {
+
+        PackingList packingList = packingListRepository.findById(packingListId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Packing list not found"));
+
+        packingList.setTitle(requestDTO.title());
+
+        List<EquipmentPackingList> currentEquipment =
+                packingList.getEquipmentPackingLists();
+
+        currentEquipment.removeIf(existing -> {
+            boolean equipmentStillExists = requestDTO.equipment().stream().anyMatch(item -> item.equipmentId()
+                    .equals(existing.getEquipment().getEquipmentId()));
+
+            if (!equipmentStillExists) {
+                equipmentPackingListRepository.delete(existing);
+                return true;
+            }
+
+            return false;
+        });
+
+        for (EquipmentPackingListRequestDTO item: requestDTO.equipment()) {
+            if (item.quantity() <= 0) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "Quantity must be greater than zero");
+            }
+
+            Equipment equipment = equipmentRepository.findById(item.equipmentId())
+                    .orElseThrow(()-> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND, "Equipment not Found"
+                    ));
+
+            EquipmentPackingList existing = currentEquipment.stream()
+                    .filter(e -> e.getEquipment().getEquipmentId().equals(item.equipmentId()))
+                    .findFirst().orElse(null);
+
+            if (existing != null) {
+                existing.setQuantity(item.quantity());
+                equipmentPackingListRepository.save(existing);
+
+            } else {
+
+                EquipmentPackingList newEquipment = new EquipmentPackingList();
+
+                newEquipment.setPackingList(packingList);
+                newEquipment.setEquipment(equipment);
+                newEquipment.setQuantity(item.quantity());
+                newEquipment.setPackedQuantity(0);
+
+                equipmentPackingListRepository.save(newEquipment);
+                currentEquipment.add(newEquipment);
+
+            }
+        }
+
+        packingListRepository.save(packingList);
+
+        return readPackingListById(packingListId);
+ }
+
+
+
 }

@@ -17,6 +17,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -134,7 +135,7 @@ public class UserServiceTest {
         userToDelete.setUserId(2);
         userToDelete.setMail("emp@test.com");
 
-        Authentication authentication = new UsernamePasswordAuthenticationToken("test@example.com", null);
+        Authentication authentication = new UsernamePasswordAuthenticationToken("test@example.com", null,  Collections.emptyList());
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
         when(userRepository.findById(2)).thenReturn(Optional.of(userToDelete));

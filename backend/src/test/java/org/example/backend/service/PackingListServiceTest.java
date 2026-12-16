@@ -1,12 +1,12 @@
 package org.example.backend.service;
 
-import org.example.backend.dto.PackingListDetailsResponseDTO;
-import org.example.backend.dto.PackingListRequestDTO;
-import org.example.backend.dto.PackingListResponseDTO;
+import org.example.backend.dto.*;
 import org.example.backend.model.Equipment;
 import org.example.backend.model.EquipmentPackingList;
 import org.example.backend.model.PackingList;
 import org.example.backend.model.PackingListStatus;
+import org.example.backend.repository.IEquipmentPackingListRepository;
+import org.example.backend.repository.IEquipmentRepository;
 import org.example.backend.repository.IPackingListRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -14,9 +14,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,6 +30,12 @@ class PackingListServiceTest {
 
     @Mock
     private IPackingListRepository packingListRepository;
+
+    @Mock
+    private IEquipmentRepository equipmentRepository;
+
+    @Mock
+    private IEquipmentPackingListRepository equipmentPackingListRepository;
 
     @InjectMocks
     private PackingListService packingListService;
@@ -53,6 +61,7 @@ class PackingListServiceTest {
         packingList.setEndDate(requestDTO.endDate());
         packingList.setStatus(requestDTO.status());
         packingList.setComment(requestDTO.comment());
+        packingList.setEquipmentPackingLists(new ArrayList<>());
     }
 
     @Test
@@ -204,5 +213,157 @@ class PackingListServiceTest {
         assertEquals(10, result.equipment().get(0).quantity());
         assertEquals(2, result.equipment().get(0).packedQuantity());
     }
+
+
+    @Test
+    void updatePackingListSuccess() {
+
+        // ARRANGE
+        Equipment equipment = new Equipment();
+        equipment.setEquipmentId(1);
+        equipment.setName("PentaLED");
+
+        EquipmentPackingList existingEquipment = new EquipmentPackingList();
+        existingEquipment.setEquipmentPackingListId(1);
+        existingEquipment.setPackingList(packingList);
+        existingEquipment.setEquipment(equipment);
+        existingEquipment.setQuantity(1);
+        existingEquipment.setPackedQuantity(0);
+
+        packingList.getEquipmentPackingLists().add(existingEquipment);
+
+        when(packingListRepository.findById(1)).thenReturn(Optional.of(packingList));
+
+        when(equipmentRepository.findById(1)).thenReturn(Optional.of(equipment));
+
+        PackingListUpdateRequestDTO updateRequestDTO =
+                new PackingListUpdateRequestDTO(
+                        "Refrakto med DSS",
+                        List.of(new EquipmentPackingListRequestDTO(1, 5))
+                );
+
+        //ACT
+        PackingListDetailsResponseDTO result = packingListService.updatePackingList(1, updateRequestDTO);
+
+        //ASSERT
+        assertEquals("Refrakto med DSS", result.title());
+        assertEquals(5, result.equipment().get(0).quantity());
+
+        verify(packingListRepository).save(packingList);
+        verify(equipmentPackingListRepository).save(existingEquipment);
+
+    }
+
+    @Test
+    void updatePackingListAddEquipmentSuccess() {
+
+        //ARRANGE
+        Equipment equipment1 = new Equipment();
+        equipment1.setEquipmentId(1);
+        equipment1.setName("PentaLED");
+
+        EquipmentPackingList existingEquipment = new EquipmentPackingList();
+        existingEquipment.setEquipmentPackingListId(1);
+        existingEquipment.setPackingList(packingList);
+        existingEquipment.setEquipment(equipment1);
+        existingEquipment.setQuantity(1);
+        existingEquipment.setPackedQuantity(0);
+
+        packingList.getEquipmentPackingLists().add(existingEquipment);
+
+        Equipment equipment2 = new Equipment();
+        equipment2.setEquipmentId(2);
+        equipment2.setName("SplitLED");
+
+        when(packingListRepository.findById(1)).thenReturn(Optional.of(packingList));
+
+        when(equipmentRepository.findById(1)).thenReturn(Optional.of(equipment1));
+
+        when(equipmentRepository.findById(2)).thenReturn(Optional.of(equipment2));
+
+        PackingListUpdateRequestDTO updateRequestDTO = new PackingListUpdateRequestDTO(
+                "Roskilde Festival",
+                List.of(
+                        new EquipmentPackingListRequestDTO(1,1),
+                        new EquipmentPackingListRequestDTO(2,3)
+                )
+        );
+
+        //ACT
+        PackingListDetailsResponseDTO result = packingListService.updatePackingList(1, updateRequestDTO);
+
+        //ASSERT
+        assertEquals(2, result.equipment().size());
+        assertEquals("SplitLED", result.equipment().get(1).equipmentName());
+        assertEquals(3, result.equipment().get(1).quantity());
+
+        verify(equipmentPackingListRepository, times(2)).save(any(EquipmentPackingList.class));
+
+    }
+
+    @Test
+    void updatePackingListRemoveEquipmentSuccess() {
+
+        //ARRANGE
+        Equipment equipment = new Equipment();
+        equipment.setEquipmentId(1);
+        equipment.setName("PentaLED");
+
+        EquipmentPackingList existingEquipment = new EquipmentPackingList();
+        existingEquipment.setEquipmentPackingListId(1);
+        existingEquipment.setPackingList(packingList);
+        existingEquipment.setEquipment(equipment);
+        existingEquipment.setQuantity(1);
+        existingEquipment.setPackedQuantity(0);
+
+        packingList.getEquipmentPackingLists().add(existingEquipment);
+
+        when(packingListRepository.findById(1)).thenReturn(Optional.of(packingList));
+
+        PackingListUpdateRequestDTO updateRequestDTO = new PackingListUpdateRequestDTO(
+                "Roskilde Festival",
+                List.of()
+        );
+
+        //ACT
+        PackingListDetailsResponseDTO result = packingListService.updatePackingList(1, updateRequestDTO);
+
+
+        //ASSERT
+        assertTrue(result.equipment().isEmpty());
+
+        verify(equipmentPackingListRepository).delete(existingEquipment);
+
+    }
+
+
+
+    @Test
+    void updatePackingListDuplicateEquipmentIdFail() {
+        //ARRANGE
+        PackingListUpdateRequestDTO updateRequestDTO =
+                new PackingListUpdateRequestDTO(
+                        "Roskilde festival",
+                        List.of(
+                                new EquipmentPackingListRequestDTO(1, 2),
+                                new EquipmentPackingListRequestDTO(1, 5)
+                        )
+                );
+
+        when(packingListRepository.findById(1)).thenReturn(Optional.of(packingList));
+
+        //ACT & ASSERT
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+                () -> packingListService.updatePackingList(1, updateRequestDTO)
+        );
+
+        assertEquals(400, exception.getStatusCode().value());
+
+        verify(packingListRepository, never()).save(any());
+        verify(equipmentPackingListRepository, never()).save(any());
+    }
+
+
+
 
 }

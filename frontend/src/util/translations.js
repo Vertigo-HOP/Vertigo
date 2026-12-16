@@ -29,7 +29,6 @@ export const translations = {
         couldNotGetE: "Kunne ikke hente udstyr",
         loadingE: "Henter udstyr",
         chooseE: "Vælg udstyr",
-        units: "stk.",
         adding: "tilføjer...",
         add: "tilføj til pakkeliste",
         couldNotAddE: "Kunne ikke tilføje udstyr",
@@ -44,7 +43,7 @@ export const translations = {
         edit: "Rediger",
         delete: "Slet",
         units: "stk.",
-
+        pcs: "stk.",
         createUser: "Opret bruger",
         createUserTitle: "Opret ny bruger",
         name: "Navn",
@@ -115,13 +114,12 @@ export const translations = {
         couldNotGetE: "Could not get equipment",
         loadingE: "Loading equipment",
         chooseE: "Choose equipment",
-        units: "pcs.",
+        pcs: "pcs.",
         adding: "adding...",
         add: "add to packing list",
         couldNotAddE: "Could not add equipment",
         CouldNotFindListID: "Could not find packing list ID",
-        CouldNotRefresh: "Could not refresh packing list"
-
+        CouldNotRefresh: "Could not refresh packing list",
         equipmentName: "Equipment",
         category: "Category",
         available: "Available",

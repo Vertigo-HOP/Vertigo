@@ -12,7 +12,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class PackingListService {
@@ -55,7 +57,7 @@ public class PackingListService {
         );
     }
 
-    public EquipmentPackingListResponseDTO createEquipment( 
+    public EquipmentPackingListResponseDTO createEquipment(
             Integer packingListId,
             EquipmentPackingListRequestDTO requestDTO) {
         if (requestDTO.quantity() <= 0) {
@@ -106,8 +108,8 @@ public class PackingListService {
     }
 
 
-
-    @Transactional(readOnly = true) //sørger for, at vi kan hente pakkelistens tilknyttede udstyr, mens databaseforbindelsens transaktion stadig er aktiv.
+    @Transactional(readOnly = true)
+    //sørger for, at vi kan hente pakkelistens tilknyttede udstyr, mens databaseforbindelsens transaktion stadig er aktiv.
     public PackingListDetailsResponseDTO readPackingListById(Integer packingListId) {
 
         PackingList packingList = packingListRepository.findById(packingListId)
@@ -138,14 +140,30 @@ public class PackingListService {
         );
     }
 
-    @Transactional//(readOnly = true)
+    @Transactional
     public PackingListDetailsResponseDTO updatePackingList(
-         Integer packingListId,
-         PackingListUpdateRequestDTO requestDTO) {
+            Integer packingListId,
+            PackingListUpdateRequestDTO requestDTO) {
 
         PackingList packingList = packingListRepository.findById(packingListId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Packing list not found"));
+
+        Set<Integer> equipmentIds = new HashSet<>();
+
+        for (EquipmentPackingListRequestDTO item : requestDTO.equipment()) {
+            if (!equipmentIds.add(item.equipmentId())) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "Duplicate equipment ID");
+            }
+
+            if (item.quantity() <= 0) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "Quantity must be greater than zero"
+                );
+            }
+        }
+
 
         packingList.setTitle(requestDTO.title());
 
@@ -164,14 +182,10 @@ public class PackingListService {
             return false;
         });
 
-        for (EquipmentPackingListRequestDTO item: requestDTO.equipment()) {
-            if (item.quantity() <= 0) {
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST, "Quantity must be greater than zero");
-            }
+        for (EquipmentPackingListRequestDTO item : requestDTO.equipment()) {
 
             Equipment equipment = equipmentRepository.findById(item.equipmentId())
-                    .orElseThrow(()-> new ResponseStatusException(
+                    .orElseThrow(() -> new ResponseStatusException(
                             HttpStatus.NOT_FOUND, "Equipment not Found"
                     ));
 
@@ -194,15 +208,14 @@ public class PackingListService {
 
                 equipmentPackingListRepository.save(newEquipment);
                 currentEquipment.add(newEquipment);
-
             }
         }
 
         packingListRepository.save(packingList);
 
         return readPackingListById(packingListId);
- }
-
-
+    }
 
 }
+
+

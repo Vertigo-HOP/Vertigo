@@ -67,6 +67,10 @@
         <Forbidden />
       </Route>
 
+      <Route path="/users">
+        <Forbidden />
+      </Route>
+
       <Route path="*">
         <NotFound />
       </Route>

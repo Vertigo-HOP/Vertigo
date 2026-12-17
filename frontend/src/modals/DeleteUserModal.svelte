@@ -4,26 +4,20 @@
     import toastr from "toastr";
     import "toastr/build/toastr.min.css";
     import "../styles/Modal.css";
+    import {apiFetch} from "../services/Api.js";
 
     let t = $derived(translations[$language]);
     let {user, onDeleted, onCancel} = $props();
     let deleting = $state(false);
 
-    const apiUrl = "http://localhost:8080";
-
     async function deleteUser(){
         deleting = true;
 
         try{
-            const token = localStorage.getItem("token");
 
-            const response = await fetch(
-                `${apiUrl}/api/user/delete/${user.userId}`,
+            const response = await apiFetch(`/api/user/delete/${user.userId}`,
                 {
-                    method: "DELETE",
-                    headers: {
-                        "Authorization": `Bearer ${token}`
-                    }
+                    method: "DELETE"
                 }
             );
 

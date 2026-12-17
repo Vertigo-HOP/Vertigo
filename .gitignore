@@ -37,3 +37,6 @@ build/
 
 ### mac file ###
 .DS_Store
+
+.env.development
+.env.production

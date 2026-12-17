@@ -4,11 +4,10 @@
     import { translations } from "../util/translations.js";
     import CreateEquipmentModal from "../modals/CreateEquipmentModal.svelte";
     import UpdateEquipmentModal from "../modals/UpdateEquipmentModal.svelte";
+    import { apiFetch } from "../services/Api.js";
 
     let t = $derived(translations[$language]);
 
-    //const apiUrl = import.meta.env.VITE_API_URL;
-    const apiUrl = "http://localhost:8080";
     let equipment = $state([]);
     let loading = $state(true);
     let error = $state("");
@@ -29,17 +28,11 @@
     async function loadEquipments(){
         try {
             loading = true;
-            const token = localStorage.getItem('token');
+            error = "";
 
-            const response = await fetch(
-                `${apiUrl}/api/equipment/equipments`,
-                {
-                    method: 'GET',
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    }
-                }
-            );
+            const response = await apiFetch("/api/equipment/equipments", {
+                method: "GET"
+            });
 
             if(!response.ok) {
                 throw new Error(t.couldNotGetEquipment);

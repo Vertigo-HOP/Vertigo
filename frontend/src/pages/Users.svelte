@@ -1,29 +1,21 @@
 <script>
     import { onMount } from "svelte";
     import CreateUserModal from "../modals/CreateUserModal.svelte";
+    import {apiFetch} from "../services/Api.js";
 
     let users = $state([]);
     let loading = $state(true);
     let error = $state("");
-
-    const apiUrl = "http://localhost:8080";
 
     async function loadUsers(){
         loading = true;
         error = "";
 
         try {
-            const token = localStorage.getItem('token');
-            const response = await fetch(
-                `${apiUrl}/api/user/users`,
-                {
-                    method: "GET",
-                    headers: {
-                        "Authorization": `Bearer ${token}`,
-                        "Content-Type": "application/json"
-                    }
-                }
-            );
+
+            const response = await apiFetch("/api/user/users", {
+                method: "GET"
+            });
 
             if (!response.ok) {
                 throw new Error("Could not retrieve users");

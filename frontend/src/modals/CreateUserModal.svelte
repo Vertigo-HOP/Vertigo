@@ -8,6 +8,7 @@
 
     import {translations} from "../util/translations.js";
     import { language } from "../stores/LanguageStore.js";
+    import {apiFetch} from "../services/Api.js";
 
     let showModal = $state(false);
     let newUser = $state({mail: "", name: "", password: "", role: ""});
@@ -16,8 +17,6 @@
     let showPassword = $state(false);
     let { onCreated } = $props();
     let t = $derived(translations[$language]);
-
-    const apiUrl = "http://localhost:8080";
 
     function resetForm(){
         newUser = {mail: "", name: "", password: "", role: ""};
@@ -40,19 +39,14 @@
         isLoading = true;
 
         try {
-            const token = localStorage.getItem("token");
 
-            const response = await fetch(
-                `${apiUrl}/api/user/create`,
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        'Authorization': `Bearer ${token}`
-                    },
-                    body: JSON.stringify(newUser)
-                }
-            );
+            const response = await apiFetch("/api/user/create", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(newUser)
+            });
 
             if(!response.ok){
                 toastr.warning(t.couldNotCreateUser);

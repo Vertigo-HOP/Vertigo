@@ -4,27 +4,25 @@
     import "../styles/Password.css";
     import { setAuth } from "../stores/AuthStore";
     import { Eye, EyeOff} from "lucide-svelte";
+    import {apiFetch} from "../services/Api.js";
 
     let mail = $state('');
     let password = $state('');
     let showPassword = $state(false);
     let isLoading = $state(false);
 
-    //const apiUrl = import.meta.env.VITE_API_URL;
-    const apiUrl = "http://localhost:8080";
-
     async function handleLogin(event) {
         event.preventDefault();
         isLoading = true;
 
-        try{
-            const response = await fetch(
-                `${apiUrl}/api/login`,
-                {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({mail: mail, password: password})
-                });
+        try {
+
+            const response = await apiFetch("/api/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"},
+                body: JSON.stringify({mail: mail, password: password})
+            }, false);
 
             if(response.ok){
                 const data = await response.json();
@@ -32,8 +30,8 @@
 
                 toastr.success("Login success");
 
-                setTimeout(() => {window.location.href = '/dashboard';}, 1000);
-            }else {
+                setTimeout(() => {window.location.href = "/dashboard";}, 1000);
+            } else {
                 toastr.warning("Wrong mail or password");
             }
 
@@ -42,8 +40,6 @@
         } finally {
             isLoading = false;
         }
-
-
     }
 </script>
 

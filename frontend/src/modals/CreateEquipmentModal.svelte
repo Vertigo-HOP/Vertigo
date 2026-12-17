@@ -6,6 +6,7 @@
     import EquipmentForm from "../components/EquipmentForm.svelte";
     import { language } from "../stores/LanguageStore";
     import { translations } from "../util/translations.js";
+    import {apiFetch} from "../services/Api.js";
 
     let t = $derived(translations[$language]);
 
@@ -15,7 +16,6 @@
     let error = $state("");
     let isLoading = $state(false);
     let { onCreated } = $props();
-    const apiUrl = "http://localhost:8080";
 
     function resetForm(){
         newEquipment = {category: "", name: "", weight: "", brand: "", numberOfUnits: 0, repairUnits: 0, comment: ""}
@@ -30,22 +30,17 @@
         event.preventDefault();
         isLoading = true;
 
-        try{
-            const token = localStorage.getItem("token");
+        try {
             const equipmentData = {...newEquipment, weight: newEquipment.weight === "" ? null : Number(newEquipment.weight),
                 numberOfUnits: Number(newEquipment.numberOfUnits), repairUnits: Number(newEquipment.repairUnits)};
 
-            const response = await fetch(
-                `${apiUrl}/api/equipment/create`,
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        'Authorization': `Bearer ${token}`
-                    },
-                    body: JSON.stringify(equipmentData)
-                }
-            );
+            const response = await apiFetch("/api/equipment/create", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(equipmentData)
+            });
 
             if (!response.ok) {
                 toastr.warning(t.couldNotCreateEquipment);
@@ -72,17 +67,10 @@
     }
 
     onMount(async () => {
-        try{
-            const token = localStorage.getItem("token");
-
-            const response = await fetch(
-                `${apiUrl}/api/equipment/categories`,
-                {
-                    method: "GET",
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    }
-                });
+        try {
+            const response = await apiFetch("/api/equipment/categories", {
+                method: "GET"
+            });
 
             if(!response.ok){
                 throw new Error("Could not get categories")

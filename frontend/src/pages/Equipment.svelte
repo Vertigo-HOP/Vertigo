@@ -49,45 +49,102 @@
     onMount(() => {loadEquipments();});
 </script>
 
+<div class="page-content">
+    <div class="page-header">
+        <h1>Filtrering indsættes her</h1>
+        <CreateEquipmentModal onCreated={loadEquipments}/>
+    </div>
 
-<h1>{t.equipment}</h1>
 
-<CreateEquipmentModal onCreated={loadEquipments}/>
+    {#if showUpdateModal && selectedEquipment}
+        <UpdateEquipmentModal equipment={selectedEquipment} onUpdated={loadEquipments} onClose={closeUpdateModal}/>
+    {/if}
 
-{#if showUpdateModal && selectedEquipment}
-    <UpdateEquipmentModal equipment={selectedEquipment} onUpdated={loadEquipments} onClose={closeUpdateModal}/>
-{/if}
+    {#if loading}
+        <p>{t.loading}</p>
+    {:else if error}
+        <p>{error}</p>
 
-{#if loading}
-    <p>{t.loading}</p>
-{:else if error}
-    <p>{error}</p>
+    {:else}
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>{t.equipmentName}</th>
+                    <th>{t.category}</th>
+                    <th>{t.available}</th>
+                    <th>{t.unavailable}</th>
+                    <th>{t.actions}</th>
+                </tr>
+                </thead>
 
-{:else}
-    <table>
-        <thead>
-            <tr>
-                <th>{t.equipmentName}</th>
-                <th>{t.category}</th>
-                <th>{t.available}</th>
-                <th>{t.unavailable}</th>
-                <th>{t.actions}</th>
-            </tr>
-        </thead>
+                <tbody>
+                {#each equipment as item (item.equipmentId)}
+                    <tr>
+                        <td>{item.name}</td>
+                        <td>
+                            <span class="category" class:foh={item.category === 'FOH'} class:fixtures={item.category === 'FIXTURES'}
+                                class:power={item.category === 'POWER'} class:data={item.category === 'DATA'} class:tools={item.category === 'TOOLS'}
+                                class:stands={item.category === 'STANDS'} class:brackets={item.category === 'BRACKETS'}>
+                                {item.category}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="availability">
+                                <span>
+                                    {item.numberOfUnits - item.repairUnits}
+                                    <span>/ {item.numberOfUnits}</span>
+                                </span>
 
-        <tbody>
-        {#each equipment as item (item.equipmentId)}
-            <tr>
-                <td>{item.name}</td>
-                <td>{item.category}</td>
-                <td>{item.numberOfUnits - item.repairUnits} / {item.numberOfUnits} </td>
-                <td>{item.repairUnits} {t.units}</td>
-                <td>
-                    <button onclick={() => openUpdateModal(item)}>{t.edit}</button>
-                    <button>{t.delete}</button>
-                </td>
-            </tr>
-        {/each}
-        </tbody>
-    </table>
-{/if}
+                                <div class="availability-bar">
+                                    <div class="availability-progress" style:width="{item.numberOfUnits > 0 ? ((item.numberOfUnits - item.repairUnits) / item.numberOfUnits) * 100 : 0}%"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="unavailable-units">{item.repairUnits} {t.units}</td>
+                        <td>
+                            <button onclick={() => openUpdateModal(item)}>{t.edit}</button>
+                            <button>{t.delete}</button>
+                        </td>
+                    </tr>
+                {/each}
+                </tbody>
+            </table>
+        </div>
+    {/if}
+
+</div>
+
+<style>
+    /* Availability */
+    .availability {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 130px;
+        color: var(--color-text-primary);
+        font-weight: 500;
+    }
+
+    /* Availability bar */
+    .availability-bar {
+        width: 130px;
+        height: 6px;
+        background-color: var(--color-surface);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .availability-progress {
+        height: 100%;
+        background-color: var(--color-availability);
+        border-radius: 10px;
+        transition: width 0.3s ease;
+    }
+
+    /* Unavailable units */
+    .unavailable-units {
+        color: var(--color-unavailable);
+        font-weight: 500;
+    }
+</style>

@@ -1,11 +1,18 @@
 <script>
     import { onMount } from "svelte";
     import CreateUserModal from "../modals/CreateUserModal.svelte";
+    import DeleteUserModal from "../modals/DeleteUserModal.svelte";
+    import { language } from "../stores/LanguageStore.js";
+    import { translations } from "../util/translations.js";
     import {apiFetch} from "../services/Api.js";
 
     let users = $state([]);
     let loading = $state(true);
     let error = $state("");
+    let t = $derived(translations[$language]);
+
+    let showDeleteModal = $state(false);
+    let selectedUser = $state(null);
 
     async function loadUsers(){
         loading = true;
@@ -32,6 +39,22 @@
     onMount(() => {
         loadUsers();
     });
+
+    function cancelDelete() {
+        showDeleteModal = false;
+        selectedUser = null;
+    }
+
+    function confirmDelete(user) {
+        selectedUser = user;
+        showDeleteModal = true;
+    }
+
+    async function handleDeletedUser(){
+        showDeleteModal = false;
+        selectedUser = null;
+        await loadUsers();
+    }
 </script>
 
 <h1>Users</h1>
@@ -64,12 +87,8 @@
                     <td>{user.mail}</td>
                     <td>{user.role}</td>
                     <td>
-                        <button onclick={() => console.log("Edit", user)}>
-                            Edit
-                        </button>
-
-                        <button onclick={() => console.log("Delete", user)}>
-                            Delete
+                        <button onclick={() => confirmDelete(user)}>
+                            {t.delete}
                         </button>
                     </td>
                 </tr>
@@ -83,6 +102,13 @@
     </div>
 {/if}
 
+{#if showDeleteModal && selectedUser}
+    <DeleteUserModal
+            user={selectedUser}
+            onDeleted={handleDeletedUser}
+            onCancel={cancelDelete}
+    />
+{/if}
 
 <style>
 

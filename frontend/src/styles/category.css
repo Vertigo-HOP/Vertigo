@@ -1,0 +1,52 @@
+/* Category badges */
+.category {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* FOH */
+.category.foh {
+    color: var(--color-category-foh);
+    background-color: var(--color-category-foh-bg);
+}
+
+/* Fixtures */
+.category.fixtures {
+    color: var(--color-category-fixtures);
+    background-color: var(--color-category-fixtures-bg);
+}
+
+/* Power */
+.category.power {
+    color: var(--color-category-power);
+    background-color: var(--color-category-power-bg);
+}
+
+/* Data */
+.category.data {
+    color: var(--color-category-data);
+    background-color: var(--color-category-data-bg);
+}
+
+/* Tools */
+.category.tools {
+    color: var(--color-category-tools);
+    background-color: var(--color-category-tools-bg);
+}
+
+/* Stands */
+.category.stands {
+    color: var(--color-category-stands);
+    background-color: var(--color-category-stands-bg);
+}
+
+/* Brackets */
+.category.brackets {
+    color: var(--color-category-brackets);
+    background-color: var(--color-category-brackets-bg);
+}

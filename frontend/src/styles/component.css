@@ -1,0 +1,124 @@
+
+/* Buttons */
+button {
+    width: 100px;
+    height: 40px;
+    padding: 0 12px;
+    background-color: var(--color-primary);
+    color: var(--color-background);
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+button:hover {
+    background-color: var(--color-primary-hover);
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Inputs */
+input {
+    width: 100%;
+    padding: 12px;
+    background-color: var(--color-background-secondary);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-surface);
+    border-radius: 5px;
+    font-size: 16px;
+}
+
+input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+}
+
+/* Forms */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* page content */
+.page-content{
+    width: 100%;
+    padding: 8px;
+}
+
+/* Page header */
+.page-header{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.page-header h1{
+    font-size: 28px;
+}
+
+/* Table content */
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    background-color: var(--color-background-secondary);
+    border: 1px solid var(--color-surface);
+    border-radius: 16px;
+}
+
+/* Data table */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.data-table th,
+.data-table td {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--color-surface);
+}
+
+.data-table th {
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.data-table td {
+    color: var(--color-text-primary);
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.data-table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.data-table tbody tr:hover {
+    background-color: var(--color-surface);
+}
+
+
+/* Responsive tables */
+@media (max-width: 768px) {
+    .page-content {
+        padding: 0;
+    }
+
+    .data-table th,
+    .data-table td {
+        padding: 12px;
+    }
+}

@@ -34,5 +34,12 @@ public class UserController {
         return ResponseEntity.ok(userService.readAllUsers());
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/delete/{userId}")
+    public ResponseEntity<String> deleteUser(@PathVariable Integer userId){
+        userService.deleteUser(userId);
+        return ResponseEntity.ok("User successfully deleted.");
+    }
+
 }
 

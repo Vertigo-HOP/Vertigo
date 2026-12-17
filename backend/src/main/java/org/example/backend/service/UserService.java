@@ -2,10 +2,14 @@ package org.example.backend.service;
 
 import org.example.backend.dto.UserRequestDTO;
 import org.example.backend.dto.UserResponseDTO;
+import org.example.backend.exception.ResourceNotFoundException;
 import org.example.backend.model.User;
 import org.example.backend.repository.IUserRepository;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.util.List;
 
@@ -66,6 +70,26 @@ public class UserService {
                 .map(user -> new UserResponseDTO(
                         user.getUserId(), user.getMail(), user.getName(),user.getRole()
                 )).toList();
+    }
+
+    public void deleteUser(Integer userId){
+        User userToDelete = userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new AccessDeniedException("User is not authenticated");
+        }
+
+        String authenticatedMail = authentication.getName();
+
+        User authenticatedUser = userRepository.findByMail(authenticatedMail).orElseThrow(() -> new ResourceNotFoundException("Authenticated user not found with mail: " + authenticatedMail));
+
+        if(authenticatedUser.getUserId().equals(userId)){
+            throw new AccessDeniedException("You cannot delete your own account");
+        }
+
+        userRepository.delete(userToDelete);
     }
 
 }

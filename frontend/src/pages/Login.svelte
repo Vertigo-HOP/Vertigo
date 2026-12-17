@@ -1,7 +1,6 @@
 <script>
     import toastr from "toastr";
     import "toastr/build/toastr.css";
-    import "../styles/Password.css";
     import { setAuth } from "../stores/AuthStore";
     import { Eye, EyeOff} from "lucide-svelte";
     import {apiFetch} from "../services/Api.js";
@@ -94,6 +93,8 @@
 </div>
 
 <style>
+
+    /* Login layout */
     .login-container {
         display: flex;
         flex-direction: column;
@@ -104,41 +105,15 @@
         text-align: center;
     }
 
-    form {
-        display: flex;
-        flex-direction: column;
-        gap: 15px;
-        width: 280px;
-    }
-
-    input {
-        padding: 12px;
-        border: 1px solid #ccc;
-        border-radius: 5px;
-        font-size: 16px;
-    }
-
-    button {
-        padding: 12px;
-        background-color: #9DA9FF;
-        color: #0A0E1C;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-        font-size: 16px;
-    }
-
-    button:hover {
-        background-color: #B2BBFF;
-    }
-
-    h4 {
-        color: #9DA9FF;
+    /* Login headings */
+    .login-container h4 {
+        color: var(--color-primary);
         font-size: small;
     }
 
-    h3 {
-        color: #656A7C;
+    .login-container h3 {
+        color: var(--color-text-secondary);
         font-size: small;
     }
+
 </style>

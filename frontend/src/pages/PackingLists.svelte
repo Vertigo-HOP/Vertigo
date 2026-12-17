@@ -6,13 +6,9 @@
     import CreatePackingListModal from "../modals/CreatePackingListModal.svelte";
     import toastr from "toastr";
     import "toastr/build/toastr.css";
+    import { apiFetch } from "../services/Api.js";
 
     let t = $derived(translations[$language]);
-
-
-    //const apiUrl = import.meta.env.VITE_API_URL;
-    const apiUrl = "http://localhost:8080";
-
 
     let packingList = $state([]);
     let error = $state("");
@@ -29,22 +25,10 @@
     //viser pakkelisterne
     onMount(async () => {
         try {
-            const token = localStorage.getItem("token");
 
-            if (!token) {
-                throw new Error("you are not logged in");
-            }
-
-            const response = await fetch(
-                `${apiUrl}/api/packinglist`,
-                {
-                    method: 'GET',
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    }
-                }
-            );
-
+            const response = await apiFetch("/api/packinglist", {
+                method: "GET"
+            });
 
             if (!response.ok) {
                 throw new Error('could not get packing lists');
@@ -68,21 +52,9 @@
 
         try {
 
-            const token = localStorage.getItem("token");
-
-            if (!token) {
-                throw new Error("You are not logged in");
-            }
-
-            const response = await fetch(
-                `${apiUrl}/api/packinglist/${id}`,
-                {
-                    method: 'GET',
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    }
-                }
-            );
+            const response = await apiFetch(`/api/packinglist/${id}`, {
+                method: "GET"
+            });
 
             if (!response.ok) {
                 throw new Error("could not get packing list details");
@@ -102,22 +74,16 @@
     // genindlæser pakkeliste efter tilføjelse af udstyr
     async function refreshSelectedPackingList() {
         try {
-            const token = localStorage.getItem("token");
             const id =  selectedPackingList?.packingListID;
 
             if (!id) {
                 throw new Error(t.CouldNotFindListID);
             }
 
-            const response = await fetch(
-                `${apiUrl}/api/packinglist/${id}`,
-                {
-                    method: "GET",
-                    headers: {
-                        "Authorization": `Bearer ${token}`
-                    }
-                }
-            );
+            const response = await apiFetch(`/api/packinglist/${id}`, {
+                method: "GET"
+            });
+
 
             if (!response.ok) {
                 throw new Error(t.CouldNotRefresh);
@@ -156,23 +122,17 @@
 
     // refresher pakkelisterne efter oprettet pakkeliste
     async function refreshPackingLists() {
-        try{ const token = localStorage.getItem("token");
+        try {
 
-        const response = await fetch(
-            `${apiUrl}/api/packinglist`,
-            {
-                method: "GET",
-                headers: {
-                    "Authorization": `Bearer ${token}`
-                }
-            }
-        );
+            const response = await apiFetch("/api/packinglist", {
+                method: "GET"
+            });
 
-        if (!response.ok) {
-            throw new Error(t.couldNotGet);
+            if (!response.ok) {
+                throw new Error(t.couldNotGet);
         }
 
-        packingList = await response.json();
+            packingList = await response.json();
 
         } catch (err) {
             error = err.message;

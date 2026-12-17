@@ -4,13 +4,12 @@
     import DeleteUserModal from "../modals/DeleteUserModal.svelte";
     import { language } from "../stores/LanguageStore.js";
     import { translations } from "../util/translations.js";
+    import {apiFetch} from "../services/Api.js";
 
     let users = $state([]);
     let loading = $state(true);
     let error = $state("");
     let t = $derived(translations[$language]);
-
-    const apiUrl = "http://localhost:8080";
 
     let showDeleteModal = $state(false);
     let selectedUser = $state(null);
@@ -20,17 +19,10 @@
         error = "";
 
         try {
-            const token = localStorage.getItem('token');
-            const response = await fetch(
-                `${apiUrl}/api/user/users`,
-                {
-                    method: "GET",
-                    headers: {
-                        "Authorization": `Bearer ${token}`,
-                        "Content-Type": "application/json"
-                    }
-                }
-            );
+
+            const response = await apiFetch("/api/user/users", {
+                method: "GET"
+            });
 
             if (!response.ok) {
                 throw new Error("Could not retrieve users");

@@ -52,4 +52,17 @@ public class PackingListController {
 
         return ResponseEntity.ok(responseDTO);
     }
+
+
+    @PutMapping("/{id}")
+    public ResponseEntity<PackingListDetailsResponseDTO> updatePackingList(
+            @PathVariable Integer id,
+            @Valid @RequestBody PackingListUpdateRequestDTO requestDTO) {
+
+        PackingListDetailsResponseDTO responseDTO =
+                packingListService.updatePackingList(id, requestDTO);
+
+        return ResponseEntity.ok(responseDTO);
+    }
+
 }

@@ -12,7 +12,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class PackingListService {
@@ -55,15 +57,10 @@ public class PackingListService {
         );
     }
 
-    public EquipmentPackingListResponseDTO createEquipment( 
+    public EquipmentPackingListResponseDTO createEquipment(
             Integer packingListId,
             EquipmentPackingListRequestDTO requestDTO) {
-        if (requestDTO.quantity() <= 0) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Quantity must be greater than zero"
-            );
-        }
+
 
         PackingList packingList = packingListRepository.findById(packingListId)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -106,8 +103,8 @@ public class PackingListService {
     }
 
 
-
-    @Transactional(readOnly = true) //sørger for, at vi kan hente pakkelistens tilknyttede udstyr, mens databaseforbindelsens transaktion stadig er aktiv.
+    @Transactional(readOnly = true)
+    //sørger for, at vi kan hente pakkelistens tilknyttede udstyr, mens databaseforbindelsens transaktion stadig er aktiv.
     public PackingListDetailsResponseDTO readPackingListById(Integer packingListId) {
 
         PackingList packingList = packingListRepository.findById(packingListId)
@@ -137,4 +134,78 @@ public class PackingListService {
                 equipment
         );
     }
+
+    @Transactional
+    public PackingListDetailsResponseDTO updatePackingList(
+            Integer packingListId,
+            PackingListUpdateRequestDTO requestDTO) {
+
+        PackingList packingList = packingListRepository.findById(packingListId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Packing list not found"));
+
+        Set<Integer> equipmentIds = new HashSet<>();
+
+        for (EquipmentPackingListRequestDTO item : requestDTO.equipment()) {
+            if (!equipmentIds.add(item.equipmentId())) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "Duplicate equipment ID");
+            }
+
+        }
+
+
+        packingList.setTitle(requestDTO.title());
+
+        List<EquipmentPackingList> currentEquipment =
+                packingList.getEquipmentPackingLists();
+
+        currentEquipment.removeIf(existing -> {
+            boolean equipmentStillExists = requestDTO.equipment().stream().anyMatch(item -> item.equipmentId()
+                    .equals(existing.getEquipment().getEquipmentId()));
+
+            if (!equipmentStillExists) {
+                equipmentPackingListRepository.delete(existing);
+                return true;
+            }
+
+            return false;
+        });
+
+        for (EquipmentPackingListRequestDTO item : requestDTO.equipment()) {
+
+            Equipment equipment = equipmentRepository.findById(item.equipmentId())
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND, "Equipment not Found"
+                    ));
+
+            EquipmentPackingList existing = currentEquipment.stream()
+                    .filter(e -> e.getEquipment().getEquipmentId().equals(item.equipmentId()))
+                    .findFirst().orElse(null);
+
+            if (existing != null) {
+                existing.setQuantity(item.quantity());
+                equipmentPackingListRepository.save(existing);
+
+            } else {
+
+                EquipmentPackingList newEquipment = new EquipmentPackingList();
+
+                newEquipment.setPackingList(packingList);
+                newEquipment.setEquipment(equipment);
+                newEquipment.setQuantity(item.quantity());
+                newEquipment.setPackedQuantity(0);
+
+                equipmentPackingListRepository.save(newEquipment);
+                currentEquipment.add(newEquipment);
+            }
+        }
+
+        packingListRepository.save(packingList);
+
+        return readPackingListById(packingListId);
+    }
+
 }
+
+

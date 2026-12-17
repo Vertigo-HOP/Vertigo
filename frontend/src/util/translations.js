@@ -22,7 +22,7 @@ export const translations = {
         draft: "kladde",
         creating: "opretter...",
         createPackingList: "Opret Pakkeliste",
-        cancel: "Anullér",
+        cancel: "Annuller",
         notLoggedIn: "Du er ikke logget ind",
         couldNotCreate: "Kunne ikke oprette pakkeliste",
         couldNotGet: "Kunne ikke hente pakkelister",
@@ -43,7 +43,6 @@ export const translations = {
         couldNotGetEquipment: "Kunne ikke hente udstyr",
         edit: "Rediger",
         delete: "Slet",
-        units: "stk.",
 
         createUser: "Opret bruger",
         createUserTitle: "Opret ny bruger",
@@ -83,6 +82,14 @@ export const translations = {
         equipmentUpdated: "Udstyr opdateret!",
         equipmentUpdatedButListNotUpdated: "Udstyret blev opdateret, men udstyrslisten kunne ikke opdateres",
         equipmentUpdateError: "Der opstod en fejl ved opdatering af udstyr",
+        deleteUser: "Slet bruger",
+        confirmDelete: "Er du sikker på, at du vil slette",
+        deleteWarning: "Denne handling kan ikke fortrydes.",
+        deleting: "Sletter...",
+        cannotDeleteOwnUser: "Du kan ikke slette din egen bruger.",
+        deleteUserFailed: "Kunne ikke slette brugeren.",
+        userDeleted: "Brugeren er slettet!",
+        deleteUserError: "Der opstod en fejl ved sletning af bruger",
     },
 
     EN: {
@@ -130,7 +137,6 @@ export const translations = {
         couldNotGetEquipment: "Could not get equipment",
         edit: "Edit",
         delete: "Delete",
-        units: "units",
         createUser: "Create user",
         createUserTitle: "Create new user",
         name: "Name",
@@ -169,5 +175,13 @@ export const translations = {
         equipmentUpdated: "Equipment updated!",
         equipmentUpdatedButListNotUpdated: "Equipment was updated, but the equipment list could not be updated",
         equipmentUpdateError: "An error occurred while updating equipment",
+        deleteUser: "Delete user",
+        confirmDelete: "Are you sure you want to delete",
+        deleteWarning: "This action cannot be undone.",
+        deleting: "Deleting...",
+        cannotDeleteOwnUser: "You cannot delete your own account.",
+        deleteUserFailed: "Could not delete user.",
+        userDeleted: "User deleted successfully!",
+        deleteUserError: "An error occurred while deleting user",
     }
 }

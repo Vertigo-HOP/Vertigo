@@ -156,7 +156,7 @@
 
                             {#each equipmentList as equipment (equipment.equipmentId)}
                                 <option value={equipment.equipmentId}>
-                                    {equipment.name} ({equipment.numberOfUnits} {t.units})
+                                    {equipment.name} ({equipment.numberOfUnits} {t.pcs})
                                 </option>
                             {/each}
                         </select>

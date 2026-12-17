@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Positive;
 public record EquipmentPackingListRequestDTO(
         @NotNull
         Integer equipmentId,
+        @NotNull
         @Positive
         int quantity
 ) {}

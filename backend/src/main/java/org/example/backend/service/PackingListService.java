@@ -60,12 +60,7 @@ public class PackingListService {
     public EquipmentPackingListResponseDTO createEquipment(
             Integer packingListId,
             EquipmentPackingListRequestDTO requestDTO) {
-        if (requestDTO.quantity() <= 0) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Quantity must be greater than zero"
-            );
-        }
+
 
         PackingList packingList = packingListRepository.findById(packingListId)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -157,11 +152,6 @@ public class PackingListService {
                         HttpStatus.BAD_REQUEST, "Duplicate equipment ID");
             }
 
-            if (item.quantity() <= 0) {
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST, "Quantity must be greater than zero"
-                );
-            }
         }
 
 

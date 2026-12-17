@@ -2,7 +2,6 @@
     import { onMount } from "svelte";
     import toastr from "toastr";
     import "toastr/build/toastr.min.css";
-    import "../styles/modal.css";
     import EquipmentForm from "../components/EquipmentForm.svelte";
     import { language } from "../stores/LanguageStore.js";
     import { translations } from "../util/translations.js";

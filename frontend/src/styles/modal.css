@@ -51,6 +51,8 @@ button:disabled {
     font: inherit;
     resize: vertical;
     box-sizing: border-box;
+    background-color: var(--color-background-secondary);
+    color: var(--color-text-primary);
 }
 
 .modal .modal-header .modal-close {

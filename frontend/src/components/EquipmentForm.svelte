@@ -9,12 +9,21 @@
 <form onsubmit={onSubmit}>
     <div class="form-group">
         <label for="category">{t.category}</label>
-        <select id="category" bind:value={equipment.category} required>
-            <option value="" disabled>{t.chooseCategory}</option>
+
+        <div class="category-options">
             {#each categories as category}
-                <option value={category}>{category}</option>
+                <button type="button" class="category category-option"
+                        class:selected={equipment.category === category}
+                        class:foh={category === "FOH"}
+                        class:fixtures={category === "FIXTURES"}
+                        class:power={category === "POWER"}
+                        class:data={category === "DATA"}
+                        class:tools={category === "TOOLS"}
+                        class:stands={category === "STANDS"}
+                        class:brackets={category === "BRACKETS"}
+                        onclick={() => equipment.category = category}>{category}</button>
             {/each}
-        </select>
+        </div>
     </div>
 
     <div class="form-group">

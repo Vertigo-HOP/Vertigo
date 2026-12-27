@@ -6,6 +6,7 @@
     import UpdateEquipmentModal from "../modals/UpdateEquipmentModal.svelte";
     import DeleteEquipmentModal from "../modals/DeleteEquipmentModal.svelte";
     import { apiFetch } from "../services/Api.js";
+    import { Pencil, Trash2 } from "lucide-svelte";
 
     let t = $derived(translations[$language]);
 
@@ -118,8 +119,12 @@
                         </td>
                         <td class="unavailable-units">{item.repairUnits} {t.units}</td>
                         <td>
-                            <button onclick={() => openUpdateModal(item)}>{t.edit}</button>
-                            <button onclick={() => confirmdelete(item)}>{t.delete}</button>
+                            <button class="icon-button" onclick={() => openUpdateModal(item)} title={t.edit}>
+                                <Pencil size={20}/>
+                            </button>
+                            <button class="icon-button" onclick={() => confirmdelete(item)} title={t.delete}>
+                                <Trash2 size={20}/>
+                            </button>
                         </td>
                     </tr>
                 {/each}

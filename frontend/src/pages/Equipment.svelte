@@ -4,6 +4,7 @@
     import { translations } from "../util/translations.js";
     import CreateEquipmentModal from "../modals/CreateEquipmentModal.svelte";
     import UpdateEquipmentModal from "../modals/UpdateEquipmentModal.svelte";
+    import DeleteEquipmentModal from "../modals/DeleteEquipmentModal.svelte";
     import { apiFetch } from "../services/Api.js";
 
     let t = $derived(translations[$language]);
@@ -14,6 +15,17 @@
 
     let selectedEquipment = $state(null);
     let showUpdateModal = $state(false);
+    let showDeleteModal = $state(false);
+
+    function confirmdelete(item){
+        selectedEquipment = item;
+        showDeleteModal = true;
+    }
+
+    function closeDeleteModal(){
+        showDeleteModal = false;
+        selectedEquipment = null;
+    }
 
     function openUpdateModal(item){
         selectedEquipment = item;
@@ -58,6 +70,9 @@
 
     {#if showUpdateModal && selectedEquipment}
         <UpdateEquipmentModal equipment={selectedEquipment} onUpdated={loadEquipments} onClose={closeUpdateModal}/>
+    {/if}
+    {#if showDeleteModal && selectedEquipment}
+        <DeleteEquipmentModal equipment={selectedEquipment} onDeleted={loadEquipments} onCancel={closeDeleteModal}/>
     {/if}
 
     {#if loading}
@@ -104,7 +119,7 @@
                         <td class="unavailable-units">{item.repairUnits} {t.units}</td>
                         <td>
                             <button onclick={() => openUpdateModal(item)}>{t.edit}</button>
-                            <button>{t.delete}</button>
+                            <button onclick={() => confirmdelete(item)}>{t.delete}</button>
                         </td>
                     </tr>
                 {/each}

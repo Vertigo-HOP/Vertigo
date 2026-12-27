@@ -90,13 +90,11 @@
                 <p>{error}</p>
             {/if}
 
-            <button type="submit" disabled={loading}>
-                {loading ? t.creating : t.createPackingList}
-            </button>
+            <div class="modal-button">
+                <button type="submit" disabled={loading}>{loading ? t.creating : t.createPackingList}</button>
 
-            <button type="button" onclick={onClose}>
-                {t.cancel}
-            </button>
+                <button type="button" onclick={onClose}>{t.cancel}</button>
+            </div>
 
         </form>
     </div>

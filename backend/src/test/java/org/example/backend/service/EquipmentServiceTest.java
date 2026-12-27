@@ -5,6 +5,8 @@ import org.example.backend.dto.EquipmentResponseDTO;
 import org.example.backend.exception.ResourceNotFoundException;
 import org.example.backend.model.Category;
 import org.example.backend.model.Equipment;
+import org.example.backend.model.PackingListStatus;
+import org.example.backend.repository.IEquipmentPackingListRepository;
 import org.example.backend.repository.IEquipmentRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,6 +14,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -25,6 +28,9 @@ public class EquipmentServiceTest {
 
     @Mock
     private IEquipmentRepository equipmentRepository;
+
+    @Mock
+    private IEquipmentPackingListRepository equipmentPackingListRepository;
 
     @InjectMocks
     private EquipmentService equipmentService;
@@ -217,5 +223,35 @@ public class EquipmentServiceTest {
 
     }
 
+    @Test
+    void deleteEquipmentsuccess(){
+        // arrange
+        when(equipmentRepository.findById(1)).thenReturn(Optional.of(equipment));
+
+        // act
+        equipmentService.deleteEquipment(1);
+
+        // assert
+        verify(equipmentRepository, times(1)).findById(1);
+        verify(equipmentPackingListRepository, times(1)).deleteAllByEquipment_EquipmentId(1);
+        verify(equipmentRepository, times(1)).delete(equipment);
+    }
+
+    @Test
+    void deleteEquipmentFail(){
+        // arrange
+        when(equipmentRepository.findById(1)).thenReturn(Optional.of(equipment));
+        when(equipmentPackingListRepository.existsByEquipment_EquipmentIdAndPackingList_StatusInAndQuantityGreaterThan(eq(1),
+                eq(List.of(PackingListStatus.DRAFT, PackingListStatus.RESERVED)), eq(0))).thenReturn(true);
+
+        // act & assert
+        assertThrows(ResponseStatusException.class, () -> {equipmentService.deleteEquipment(1);});
+
+        verify(equipmentRepository, times(1)).findById(1);
+        verify(equipmentPackingListRepository, times(1)).existsByEquipment_EquipmentIdAndPackingList_StatusInAndQuantityGreaterThan(eq(1),
+                eq(List.of(PackingListStatus.DRAFT, PackingListStatus.RESERVED)), eq(0));
+        verify(equipmentPackingListRepository, never()).deleteAllByEquipment_EquipmentId(anyInt());
+        verify(equipmentRepository, never()).delete(any(Equipment.class));
+    }
 
 }

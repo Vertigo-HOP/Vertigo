@@ -6,6 +6,8 @@ target/
 
 # Environment variables
 /backend/.env
+/frontend/.env.development
+/frontend/.env.production
 
 ### STS ###
 .apt_generated

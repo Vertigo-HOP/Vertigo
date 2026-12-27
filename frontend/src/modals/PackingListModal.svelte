@@ -2,9 +2,9 @@
     import {language} from "../stores/LanguageStore.js";
     import {translations} from "../util/translations.js";
     import {onMount} from "svelte";
+    import {apiFetch} from "../services/Api.js";
 
     let t = $derived(translations[$language]);
-
 
     let {
         selectedPackingList,
@@ -14,9 +14,6 @@
         onEquipmentAdded
     } = $props();
 
-
-    const apiUrl = "http://localhost:8080";
-
     let equipmentList = $state([]);
     let loadingEquipment = $state(true);
     let equipmentError = $state("");
@@ -25,19 +22,10 @@
     let selectedQuantity = $state(1);
     let addingEquipment = $state(false);
 
-
     onMount(async () => {
         try {
-            const token = localStorage.getItem("token");
-            if (!token) {
-                throw new Error(t.notLoggedIn);
-            }
-
-            const response = await fetch(`${apiUrl}/api/equipment/equipments`, {
+            const response = await apiFetch(`/api/equipment/equipments`, {
                 method: "GET",
-                headers: {
-                    "Authorization": `Bearer ${token}`
-                }
             });
 
             if (!response.ok) {

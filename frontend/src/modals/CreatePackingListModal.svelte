@@ -69,22 +69,22 @@
         event.preventDefault();
         createPackingList();
         }}>
-            <label>{t.title}</label>
-            <input type="text" bind:value={title} required/>
+            <label for="title">{t.title}</label>
+            <input id="title" type="text" bind:value={title} required/>
 
-            <label>{t.start}</label>
-            <input type="date" bind:value={startDate} required/>
+            <label for="startDate">{t.start}</label>
+            <input id="startDate" type="date" bind:value={startDate} required/>
 
-            <label>{t.end}</label>
-            <input type="date" bind:value={endDate} required/>
+            <label for="endDate">{t.end}</label>
+            <input id="endDate" type="date" bind:value={endDate} required/>
 
-            <label>Status</label>
-            <select bind:value={status}>
+            <label for="status">Status</label>
+            <select id="status" bind:value={status}>
                 <option value="DRAFT">{t.draft}</option>
             </select>
 
-            <label>{t.comment}</label>
-            <textarea bind:value={comment}></textarea>
+            <label for="comment">{t.comment}</label>
+            <textarea id="comment" bind:value={comment}></textarea>
 
             {#if error}
                 <p>{error}</p>

@@ -13,8 +13,6 @@
         deleting = true;
 
         try{
-            const token = localStorage.getItem("token");
-
             const response = await apiFetch(
                 `/api/user/delete/${user.userId}`,
                 {

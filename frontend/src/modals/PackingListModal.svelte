@@ -101,11 +101,10 @@
 
 <div class="modal-overlay">
     <div class="modal">
-
-        <button class="close-button"
-                onclick={onClose}>
-            x
-        </button>
+        <div class="modal-header">
+            <h2>{selectedPackingList?.title}</h2>
+            <button class="modal-close" onclick={onClose}>✕</button>
+        </div>
 
         {#if loadingDetails}
             <p>{t.loading} {t.packingList}...</p>
@@ -114,8 +113,6 @@
             <p>{detailError}</p>
 
         {:else if selectedPackingList}
-
-            <h2>{selectedPackingList.title}</h2>
 
             <span class="status">
                 {selectedPackingList.status}
@@ -226,17 +223,6 @@
         max-width: 600px;
         max-height: 80vh;
         overflow-y: auto;
-    }
-
-    .close-button {
-        position: absolute;
-        top: 15px;
-        right: 20px;
-        background: none;
-        border: none;
-        color: white;
-        font-size: 25px;
-        cursor: pointer;
     }
 
     .status {

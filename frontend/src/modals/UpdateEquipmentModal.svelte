@@ -95,7 +95,7 @@
         <div class="modal-header">
             <h2>{t.edit}</h2>
 
-            <button type="button" onclick={onClose}>x</button>
+            <button type="button" class="modal-close" onclick={onClose}>✕</button>
         </div>
 
         {#if error}

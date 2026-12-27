@@ -148,13 +148,11 @@
 
 </script>
 
-
-<h1>{t.packingLists}</h1>
-
-<button onclick={openCreateModal}>
-    {t.createList}
-</button>
-
+<div class="page-content">
+    <div class="page-header">
+        <h1></h1>
+        <button onclick={openCreateModal}>+</button>
+    </div>
 {#if loadingLists}
     <p>{t.loading} {t.packingLists}...</p>
 
@@ -215,7 +213,7 @@
             onCreated={handlePackingListCreated}
     />
 {/if}
-
+</div>
 
 <!-- ----------------------- styling --------------------------- -->
 

@@ -57,11 +57,11 @@
     }
 </script>
 
-<h1>Users</h1>
-<p>Manage system users</p>
-
-<CreateUserModal onCreated={loadUsers}/>
-
+<div class="page-content">
+    <div class="page-header">
+        <h1></h1>
+        <CreateUserModal onCreated={loadUsers}/>
+    </div>
 {#if loading}
     <p>Loading users....</p>
 {:else if error}
@@ -109,6 +109,7 @@
             onCancel={cancelDelete}
     />
 {/if}
+</div>
 
 <style>
 

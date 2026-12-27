@@ -71,7 +71,7 @@
     }
 </script>
 
-<button onclick={() => showModal = true}>+ {t.createUser}</button>
+<button onclick={() => showModal = true}>+</button>
 
 {#if showModal}
     <div class="modal-overlay">

@@ -2,7 +2,6 @@ package org.example.backend.controller;
 
 import jakarta.validation.Valid;
 import org.example.backend.dto.*;
-import org.example.backend.model.PackingList;
 import org.example.backend.service.PackingListService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -29,7 +28,7 @@ public class PackingListController {
 
     @PostMapping("/{id}/equipment")
     public ResponseEntity<EquipmentPackingListResponseDTO> addEquipment(@PathVariable Integer id, @Valid @RequestBody EquipmentPackingListRequestDTO requestDTO) {
-        EquipmentPackingListResponseDTO responseDTO = packingListService.createEquipment(id, requestDTO);
+        EquipmentPackingListResponseDTO responseDTO = packingListService.addEquipment(id, requestDTO);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
     }

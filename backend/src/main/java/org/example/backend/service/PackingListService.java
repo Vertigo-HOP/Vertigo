@@ -1,6 +1,7 @@
 package org.example.backend.service;
 
 import org.example.backend.dto.*;
+import org.example.backend.model.PackingListStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.example.backend.model.Equipment;
 import org.example.backend.model.EquipmentPackingList;
@@ -57,7 +58,7 @@ public class PackingListService {
         );
     }
 
-    public EquipmentPackingListResponseDTO createEquipment(
+    public EquipmentPackingListResponseDTO addEquipment(
             Integer packingListId,
             EquipmentPackingListRequestDTO requestDTO) {
 
@@ -87,6 +88,58 @@ public class PackingListService {
         );
     }
 
+    @Transactional
+    public PackingListResponseDTO reservePackingList(Integer packingListId){
+        PackingList packingList = packingListRepository.findById(packingListId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Packing list not found"));
+
+        // Ensure packing list is still a draft
+        if (packingList.getStatus() != PackingListStatus.DRAFT){
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Packing list cannot be reserved");
+        }
+
+        // Sort equipment by ID to ensure a consistent locking order
+        List<EquipmentPackingList> equipmentItems = packingList.getEquipmentPackingLists().stream()
+                .sorted((a,b) -> Integer.compare(
+                        a.getEquipment().getEquipmentId(),
+                        b.getEquipment().getEquipmentId()))
+                .toList();
+
+        for (EquipmentPackingList item : equipmentItems){
+            Integer equipmentId = item.getEquipment().getEquipmentId();
+
+            // Lock equipment to prevent concurrent reservations
+            Equipment equipment = equipmentRepository
+                    .findWithLockByEquipmentId(equipmentId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Equipment not found"));
+
+            // Find existing reservations that started before the requested end date
+            List<EquipmentPackingList> reservations =
+                    equipmentPackingListRepository.findByEquipment_EquipmentIdAndPackingList_StatusAndPackingList_StartDateLessThanEqual(
+                            equipmentId, PackingListStatus.RESERVED, packingList.getEndDate());
+
+            // Calculate the total quantity already reserved
+            int reservedUnits = reservations.stream().mapToInt(EquipmentPackingList::getQuantity).sum();
+
+            // Calculate the remaining available equipment
+            int availableUnits = equipment.getNumberOfUnits() - equipment.getRepairUnits() - reservedUnits;
+
+            // Ensure enough equipment is available
+            if (item.getQuantity() > availableUnits){
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Not enough available equipment: " + equipment.getName());
+            }
+        }
+
+        // Update the packing list status
+        packingList.setStatus(PackingListStatus.RESERVED);
+
+        PackingList reservedPackingList = packingListRepository.save(packingList);
+
+        return new PackingListResponseDTO(
+                reservedPackingList.getPackingListId(), reservedPackingList.getTitle(), reservedPackingList.getStartDate(),
+                reservedPackingList.getEndDate(), reservedPackingList.getStatus(), reservedPackingList.getComment()
+        );
+    }
 
     public List<PackingListResponseDTO> readAllPackingLists() {
         List<PackingList> packingLists = packingListRepository.findAll();

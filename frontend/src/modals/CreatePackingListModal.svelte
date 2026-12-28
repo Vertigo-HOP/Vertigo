@@ -86,13 +86,6 @@
             </div>
 
             <div class="form-group">
-                <label for="status">Status</label>
-                <select id="status" bind:value={status}>
-                    <option value="DRAFT">{t.draft}</option>
-                </select>
-            </div>
-
-            <div class="form-group">
                 <label for="comment">{t.comment}</label>
                 <textarea id="comment" bind:value={comment}></textarea>
             </div>

@@ -26,11 +26,18 @@ public class PackingListController {
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
     }
 
-    @PostMapping("/{id}/equipment")
-    public ResponseEntity<EquipmentPackingListResponseDTO> addEquipment(@PathVariable Integer id, @Valid @RequestBody EquipmentPackingListRequestDTO requestDTO) {
-        EquipmentPackingListResponseDTO responseDTO = packingListService.addEquipment(id, requestDTO);
+    @PostMapping("/{packingListId}/equipment")
+    public ResponseEntity<EquipmentPackingListResponseDTO> addEquipment(@PathVariable Integer packingListId, @Valid @RequestBody EquipmentPackingListRequestDTO requestDTO) {
+        EquipmentPackingListResponseDTO responseDTO = packingListService.addEquipment(packingListId, requestDTO);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);
+    }
+
+    @PutMapping("/{packingListId}/reserve")
+    public ResponseEntity<PackingListResponseDTO> reservePackingList(@PathVariable Integer packingListId){
+        PackingListResponseDTO responseDTO = packingListService.reservePackingList(packingListId);
+
+        return ResponseEntity.ok(responseDTO);
     }
 
     @GetMapping
@@ -43,23 +50,23 @@ public class PackingListController {
     }
 
 
-    @GetMapping("/{id}")
+    @GetMapping("/{packingListID}")
     public ResponseEntity<PackingListDetailsResponseDTO> readPackingListById(
-            @PathVariable Integer id) {
+            @PathVariable Integer packingListID) {
         PackingListDetailsResponseDTO responseDTO =
-                packingListService.readPackingListById(id);
+                packingListService.readPackingListById(packingListID);
 
         return ResponseEntity.ok(responseDTO);
     }
 
 
-    @PutMapping("/{id}")
+    @PutMapping("/update/{packingListId}")
     public ResponseEntity<PackingListDetailsResponseDTO> updatePackingList(
-            @PathVariable Integer id,
+            @PathVariable Integer packingListId,
             @Valid @RequestBody PackingListUpdateRequestDTO requestDTO) {
 
         PackingListDetailsResponseDTO responseDTO =
-                packingListService.updatePackingList(id, requestDTO);
+                packingListService.updatePackingList(packingListId, requestDTO);
 
         return ResponseEntity.ok(responseDTO);
     }

@@ -248,6 +248,7 @@ public class PackingListService {
         Map<Integer, Equipment> lockedEquipment = lockAndValidateEquipment(requestDTO.equipment(), packingList);
 
         packingList.setTitle(requestDTO.title());
+        packingList.setComment(requestDTO.comment());
 
         List<EquipmentPackingList> currentEquipment =
                 packingList.getEquipmentPackingLists();
@@ -255,8 +256,6 @@ public class PackingListService {
         // remove equipment that is no longer included
         currentEquipment.removeIf(existing -> {
             boolean equipmentStillExists = equipmentIds.contains(existing.getEquipment().getEquipmentId());
-           // boolean equipmentStillExists = requestDTO.equipment().stream().anyMatch(item -> item.equipmentId()
-                    //.equals(existing.getEquipment().getEquipmentId()));
 
             if (!equipmentStillExists) {
                 equipmentPackingListRepository.delete(existing);
@@ -269,13 +268,6 @@ public class PackingListService {
         // add new equipment or update existing quantities
         for (EquipmentPackingListRequestDTO item : requestDTO.equipment()) {
 
-            /*
-            Equipment equipment = equipmentRepository.findById(item.equipmentId())
-                    .orElseThrow(() -> new ResponseStatusException(
-                            HttpStatus.NOT_FOUND, "Equipment not Found"
-                    ));
-
-             */
             Equipment equipment = lockedEquipment.get(item.equipmentId());
 
             EquipmentPackingList existing = currentEquipment.stream()

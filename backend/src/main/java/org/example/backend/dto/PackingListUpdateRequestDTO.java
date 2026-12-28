@@ -10,6 +10,8 @@ public record PackingListUpdateRequestDTO(
         @NotBlank
         String title,
 
+        String comment,
+
         @NotNull
         List<@Valid EquipmentPackingListRequestDTO> equipment
 ) {

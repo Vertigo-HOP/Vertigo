@@ -71,14 +71,14 @@
     }
 </script>
 
-<button onclick={() => showModal = true}>+ {t.createUser}</button>
+<button onclick={() => showModal = true}>+</button>
 
 {#if showModal}
     <div class="modal-overlay">
         <div class="modal">
             <div class="modal-header">
                 <h2>{t.createUserTitle}</h2>
-                <button type="button" onclick={() => {showModal = false; resetForm();}}>x</button>
+                <button type="button" class="modal-close" onclick={() => {showModal = false; resetForm();}}>✕</button>
             </div>
 
             <form onsubmit={handleSubmit}>

@@ -2,9 +2,9 @@
     import {language} from "../stores/LanguageStore.js";
     import {translations} from "../util/translations.js";
     import {onMount} from "svelte";
+    import {apiFetch} from "../services/Api.js";
 
     let t = $derived(translations[$language]);
-
 
     let {
         selectedPackingList,
@@ -14,9 +14,6 @@
         onEquipmentAdded
     } = $props();
 
-
-    const apiUrl = "http://localhost:8080";
-
     let equipmentList = $state([]);
     let loadingEquipment = $state(true);
     let equipmentError = $state("");
@@ -25,19 +22,10 @@
     let selectedQuantity = $state(1);
     let addingEquipment = $state(false);
 
-
     onMount(async () => {
         try {
-            const token = localStorage.getItem("token");
-            if (!token) {
-                throw new Error(t.notLoggedIn);
-            }
-
-            const response = await fetch(`${apiUrl}/api/equipment/equipments`, {
+            const response = await apiFetch(`/api/equipment/equipments`, {
                 method: "GET",
-                headers: {
-                    "Authorization": `Bearer ${token}`
-                }
             });
 
             if (!response.ok) {
@@ -101,11 +89,10 @@
 
 <div class="modal-overlay">
     <div class="modal">
-
-        <button class="close-button"
-                onclick={onClose}>
-            x
-        </button>
+        <div class="modal-header">
+            <h2>{selectedPackingList?.title}</h2>
+            <button class="modal-close" onclick={onClose}>✕</button>
+        </div>
 
         {#if loadingDetails}
             <p>{t.loading} {t.packingList}...</p>
@@ -114,8 +101,6 @@
             <p>{detailError}</p>
 
         {:else if selectedPackingList}
-
-            <h2>{selectedPackingList.title}</h2>
 
             <span class="status">
                 {selectedPackingList.status}
@@ -226,17 +211,6 @@
         max-width: 600px;
         max-height: 80vh;
         overflow-y: auto;
-    }
-
-    .close-button {
-        position: absolute;
-        top: 15px;
-        right: 20px;
-        background: none;
-        border: none;
-        color: white;
-        font-size: 25px;
-        cursor: pointer;
     }
 
     .status {

@@ -5,6 +5,7 @@
     import EquipmentForm from "../components/EquipmentForm.svelte";
     import { language } from "../stores/LanguageStore.js";
     import { translations } from "../util/translations.js";
+    import {apiFetch} from "../services/Api.js";
 
     let t = $derived(translations[$language]);
 
@@ -18,24 +19,20 @@
     let error = $state("");
     let isLoading = $state(false);
 
-    const apiUrl = "http://localhost:8080";
-
     async function handleSubmit(event){
         event.preventDefault();
         isLoading = true;
 
         try{
-            const token = localStorage.getItem("token");
             const equipmentData = {...updatedEquipment, weight: updatedEquipment.weight === "" ? null : Number(updatedEquipment.weight),
                 numberOfUnits: Number(updatedEquipment.numberOfUnits), repairUnits: Number(updatedEquipment.repairUnits)};
 
-            const response = await fetch(
-                `${apiUrl}/api/equipment/update/${equipment.equipmentId}`,
+            const response = await apiFetch(
+                `/api/equipment/update/${equipment.equipmentId}`,
                 {
                     method: "PUT",
                     headers: {
                         "Content-Type": "application/json",
-                        'Authorization': `Bearer ${token}`
                     },
                     body: JSON.stringify(equipmentData)
                 }
@@ -66,15 +63,10 @@
 
     onMount(async () => {
         try {
-            const token = localStorage.getItem("token");
-
-            const response = await fetch(
-                `${apiUrl}/api/equipment/categories`,
+            const response = await apiFetch(
+                `/api/equipment/categories`,
                 {
                     method: "GET",
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
                 }
             );
 
@@ -95,7 +87,7 @@
         <div class="modal-header">
             <h2>{t.edit}</h2>
 
-            <button type="button" onclick={onClose}>x</button>
+            <button type="button" class="modal-close" onclick={onClose}>✕</button>
         </div>
 
         {#if error}

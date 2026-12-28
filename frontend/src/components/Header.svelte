@@ -6,13 +6,11 @@
 
     const location = useLocation()
 
-
-    // let vertigoStorage = "VERTIGO STORAGE";
-
     $: currentPage =
         $location.pathname === "/equipment" ? t.equipment :
             $location.pathname === "/packing-lists" ? t.packingLists :
-                t.dashboard;
+                $location.pathname === "/users" ? t.users :
+                    t.dashboard;
 
 </script>
 
@@ -38,23 +36,6 @@
                 EN
             </button>
         </div>
-
-        <button class="user-button" aria-label="Brugerprofil">
-            <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.7"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-            >
-                <circle cx="12" cy="8" r="3" />
-                <path d="M5 20c0-3.5 2.8-6 7-6s7 2.5 7 6" />
-            </svg>
-        </button>
     </div>
 </header>
 
@@ -111,13 +92,17 @@
     }
 
     .language-selector button {
+        width: 55px;
+        height: 34px;
+        padding: 0;
+
         border: none;
         background: transparent;
         color: #777d90;
-        padding: 7px 10px;
+
         border-radius: 6px;
         cursor: pointer;
-        font-size: 10px;
+        font-size: 12px;
         font-weight: 600;
         transition: all 0.2s ease;
     }
@@ -127,18 +112,8 @@
         color: white;
     }
 
-    .user-button {
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        border: 1px solid #41485a;
-        background-color: #252936;
-        color: #ffffff;
-        cursor: pointer;
-        font-size: 11px;
-    }
-
-    .user-button:hover {
-        background-color: #41485a;
+    .language-selector button:not(.active):hover {
+        background-color: transparent;
+        color: white;
     }
 </style>

@@ -16,7 +16,7 @@
             const response = await apiFetch(
                 `/api/user/delete/${user.userId}`,
                 {
-                    method: "DELETE"
+                    method: "DELETE",
                 }
             );
 

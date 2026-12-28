@@ -20,7 +20,7 @@ public class PackingListController {
     }
 
     @PostMapping("/create")
-    public ResponseEntity<PackingListResponseDTO> packingList(@Valid @RequestBody PackingListRequestDTO requestDTO) {
+    public ResponseEntity<PackingListResponseDTO> createPackingList(@Valid @RequestBody PackingListRequestDTO requestDTO) {
         PackingListResponseDTO responseDTO = packingListService.createPackingList(requestDTO);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDTO);

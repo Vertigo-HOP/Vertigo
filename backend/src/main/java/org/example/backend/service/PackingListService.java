@@ -234,64 +234,64 @@ public class PackingListService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Only draft packing lists can be edited");
         }
 
-        Set<Integer> equipmentIds = new HashSet<>();
-
-        for (EquipmentPackingListRequestDTO item : requestDTO.equipment()) {
-            if (!equipmentIds.add(item.equipmentId())) {
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST, "Duplicate equipment ID");
-            }
-
-        }
-
-        // lock equipment and check availability
-        Map<Integer, Equipment> lockedEquipment = lockAndValidateEquipment(requestDTO.equipment(), packingList);
-
         packingList.setTitle(requestDTO.title());
         packingList.setComment(requestDTO.comment());
 
-        List<EquipmentPackingList> currentEquipment =
-                packingList.getEquipmentPackingLists();
+        if (requestDTO.equipment() != null) {
+            Set<Integer> equipmentIds = new HashSet<>();
 
-        // remove equipment that is no longer included
-        currentEquipment.removeIf(existing -> {
-            boolean equipmentStillExists = equipmentIds.contains(existing.getEquipment().getEquipmentId());
-
-            if (!equipmentStillExists) {
-                equipmentPackingListRepository.delete(existing);
-                return true;
+            for (EquipmentPackingListRequestDTO item : requestDTO.equipment()) {
+                if (!equipmentIds.add(item.equipmentId())) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Duplicate equipment ID");
+                }
             }
 
-            return false;
-        });
+            // lock equipment and check availability
+            Map<Integer, Equipment> lockedEquipment = lockAndValidateEquipment(requestDTO.equipment(), packingList);
 
-        // add new equipment or update existing quantities
-        for (EquipmentPackingListRequestDTO item : requestDTO.equipment()) {
+            List<EquipmentPackingList> currentEquipment =
+                    packingList.getEquipmentPackingLists();
 
-            Equipment equipment = lockedEquipment.get(item.equipmentId());
+            // remove equipment that is no longer included
+            currentEquipment.removeIf(existing -> {
+                boolean equipmentStillExists = equipmentIds.contains(existing.getEquipment().getEquipmentId());
 
-            EquipmentPackingList existing = currentEquipment.stream()
-                    .filter(e -> e.getEquipment().getEquipmentId().equals(item.equipmentId()))
-                    .findFirst().orElse(null);
+                if (!equipmentStillExists) {
+                    equipmentPackingListRepository.delete(existing);
+                    return true;
+                }
 
-            if (existing != null) {
-                existing.setQuantity(item.quantity());
-                equipmentPackingListRepository.save(existing);
+                return false;
+            });
 
-            } else {
+            // add new equipment or update existing quantities
+            for (EquipmentPackingListRequestDTO item : requestDTO.equipment()) {
 
-                EquipmentPackingList newEquipment = new EquipmentPackingList();
+                Equipment equipment = lockedEquipment.get(item.equipmentId());
 
-                newEquipment.setPackingList(packingList);
-                newEquipment.setEquipment(equipment);
-                newEquipment.setQuantity(item.quantity());
-                newEquipment.setPackedQuantity(0);
+                EquipmentPackingList existing = currentEquipment.stream()
+                        .filter(e -> e.getEquipment().getEquipmentId().equals(item.equipmentId()))
+                        .findFirst().orElse(null);
 
-                equipmentPackingListRepository.save(newEquipment);
-                currentEquipment.add(newEquipment);
+                if (existing != null) {
+                    existing.setQuantity(item.quantity());
+                    equipmentPackingListRepository.save(existing);
+
+                } else {
+
+                    EquipmentPackingList newEquipment = new EquipmentPackingList();
+
+                    newEquipment.setPackingList(packingList);
+                    newEquipment.setEquipment(equipment);
+                    newEquipment.setQuantity(item.quantity());
+                    newEquipment.setPackedQuantity(0);
+
+                    equipmentPackingListRepository.save(newEquipment);
+                    currentEquipment.add(newEquipment);
+                }
             }
+
         }
-
         packingListRepository.save(packingList);
 
         return readPackingListById(packingListId);

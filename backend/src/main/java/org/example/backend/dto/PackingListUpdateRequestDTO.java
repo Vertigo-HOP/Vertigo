@@ -11,8 +11,6 @@ public record PackingListUpdateRequestDTO(
         String title,
 
         String comment,
-
-        @NotNull
         List<@Valid EquipmentPackingListRequestDTO> equipment
 ) {
 

@@ -50,16 +50,12 @@
         addingEquipment = true;
 
         try {
-            const token = localStorage.getItem("token");
-
-
-            const response = await fetch(
-                `${apiUrl}/api/packinglist/${selectedPackingList.packingListID}/equipment`,
+            const response = await apiFetch(
+                `/api/packinglist/${selectedPackingList.packingListID}/equipment`,
                 {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
-                        "Authorization": `Bearer ${token}`
                     },
                     body: JSON.stringify({
                         equipmentId: Number(selectedEquipmentId),

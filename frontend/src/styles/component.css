@@ -25,6 +25,23 @@ button:disabled {
     cursor: not-allowed;
 }
 
+/* icons */
+.icon-button {
+    background: transparent;
+    border: none;
+    color: var(--color-text-secondary);
+    padding: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s ease;
+}
+
+.icon-button:hover {
+    color: var(--color-text-primary);
+}
+
 /* Inputs */
 input {
     width: 100%;

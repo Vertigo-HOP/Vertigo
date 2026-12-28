@@ -3,7 +3,6 @@
     import { translations } from "../util/translations.js";
     import toastr from "toastr";
     import "toastr/build/toastr.min.css";
-    import "../styles/Modal.css";
     import {apiFetch} from "../services/Api.js";
 
     let t = $derived(translations[$language]);

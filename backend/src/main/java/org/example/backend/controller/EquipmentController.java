@@ -53,5 +53,10 @@ public class EquipmentController {
         return ResponseEntity.ok(response);
     }
 
+    @DeleteMapping("/delete/{equipmentId}")
+    public ResponseEntity<String> deleteEquipment (@PathVariable Integer equipmentId){
+        equipmentService.deleteEquipment(equipmentId);
+        return ResponseEntity.ok("Equipment deleted successfully");
+    }
 
 }

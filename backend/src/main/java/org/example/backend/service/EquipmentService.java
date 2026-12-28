@@ -1,12 +1,18 @@
 package org.example.backend.service;
 
+import org.apache.coyote.Response;
 import org.example.backend.dto.EquipmentRequestDTO;
 import org.example.backend.dto.EquipmentResponseDTO;
 import org.example.backend.exception.ResourceNotFoundException;
 import org.example.backend.model.Category;
 import org.example.backend.model.Equipment;
+import org.example.backend.model.PackingListStatus;
+import org.example.backend.repository.IEquipmentPackingListRepository;
 import org.example.backend.repository.IEquipmentRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -14,9 +20,11 @@ import java.util.List;
 public class EquipmentService {
 
     private final IEquipmentRepository equipmentRepository;
+    private final IEquipmentPackingListRepository equipmentPackingListRepository;
 
-    public EquipmentService(IEquipmentRepository equipmentRepository) {
+    public EquipmentService(IEquipmentRepository equipmentRepository, IEquipmentPackingListRepository equipmentPackingListRepository) {
         this.equipmentRepository = equipmentRepository;
+        this.equipmentPackingListRepository = equipmentPackingListRepository;
     }
 
     public EquipmentResponseDTO createEquipment(EquipmentRequestDTO request){
@@ -90,6 +98,21 @@ public class EquipmentService {
 
     }
 
+    @Transactional
+    public void deleteEquipment (Integer equipmentId){
+        Equipment equipment = equipmentRepository.findById(equipmentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Equipment not found with id: " + equipmentId));
+
+        boolean isAttachedToActivePackingList = equipmentPackingListRepository
+                .existsByEquipment_EquipmentIdAndPackingList_StatusInAndQuantityGreaterThan(equipmentId, List.of(PackingListStatus.DRAFT, PackingListStatus.RESERVED), 0);
+
+        if(isAttachedToActivePackingList){
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Equipment cannot be deleted because it is attached to an active packing list.");
+        }
+
+        equipmentPackingListRepository.deleteAllByEquipment_EquipmentId(equipmentId);
+        equipmentRepository.delete(equipment);
+    }
 
 
 }

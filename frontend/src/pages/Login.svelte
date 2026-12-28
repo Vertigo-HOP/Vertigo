@@ -51,9 +51,7 @@
 
     <div>
 
-        <h4>VELKOMMEN TILBAGE</h4>
         <h2> Log ind på lageret </h2>
-        <h3>Hold styr på udstyr og pakkelister</h3>
 
         <form onsubmit={handleLogin}>
             <input

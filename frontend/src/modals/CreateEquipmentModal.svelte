@@ -89,9 +89,7 @@
         <div class="modal">
             <div class="modal-header">
                 <h2>{t.createEquipment}</h2>
-                <button type="button" onclick={() => {showModal = false; resetForm();}}>
-                    ✕
-                </button>
+                <button type="button" class="modal-close" onclick={() => {showModal = false; resetForm();}}>✕</button>
             </div>
 
             {#if error}

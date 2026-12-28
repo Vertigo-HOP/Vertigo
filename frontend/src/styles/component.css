@@ -25,6 +25,23 @@ button:disabled {
     cursor: not-allowed;
 }
 
+/* icons */
+.icon-button {
+    background: transparent;
+    border: none;
+    color: var(--color-text-secondary);
+    padding: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s ease;
+}
+
+.icon-button:hover {
+    color: var(--color-text-primary);
+}
+
 /* Inputs */
 input {
     width: 100%;
@@ -46,6 +63,18 @@ form {
     display: flex;
     flex-direction: column;
     gap: 15px;
+}
+
+/* Status dropdown */
+.form-group:has(#status) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.form-group:has(#status) select {
+    width: 200px;
 }
 
 /* page content */
@@ -121,4 +150,32 @@ form {
     .data-table td {
         padding: 12px;
     }
+}
+
+/* Calender icon */
+input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    cursor: pointer;
+}
+
+/* Select */
+select {
+    width: 200px;
+    padding: 10px 12px;
+    background-color: var(--color-background-secondary);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-surface);
+    border-radius: 5px;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+}
+
+select:focus {
+    outline: none;
+    border-color: var(--color-primary);
+}
+
+select option {
+    background-color: var(--color-background-secondary);
+    color: var(--color-text-primary);
 }

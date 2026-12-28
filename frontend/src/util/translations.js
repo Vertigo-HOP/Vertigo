@@ -91,6 +91,11 @@ export const translations = {
         deleteUserFailed: "Kunne ikke slette brugeren.",
         userDeleted: "Brugeren er slettet!",
         deleteUserError: "Der opstod en fejl ved sletning af bruger",
+        deleteEquipment: "Slet udstyr",
+        equipmentAttachedToActivePackingList: "Udstyret kan ikke slettes, da det er tilknyttet en aktiv pakkeliste.",
+        equipmentDeleted: "Udstyret er blevet slettet.",
+        deleteEquipmentFailed: "Udstyret kunne ikke slettes.",
+        deleteEquipmentError: "Der opstod en fejl ved sletning af udstyret.",
     },
 
     EN: {
@@ -184,5 +189,10 @@ export const translations = {
         deleteUserFailed: "Could not delete user.",
         userDeleted: "User deleted successfully!",
         deleteUserError: "An error occurred while deleting user",
+        deleteEquipment: "Delete equipment",
+        equipmentAttachedToActivePackingList: "Equipment cannot be deleted because it is linked to an active packing list.",
+        equipmentDeleted: "Equipment was successfully deleted.",
+        deleteEquipmentFailed: "Equipment could not be deleted.",
+        deleteEquipmentError: "An error occurred while deleting equipment.",
     }
 }

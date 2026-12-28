@@ -63,40 +63,49 @@
     <div class="modal">
         <div class="modal-header">
             <h2>{t.createList}</h2>
+            <button class="modal-close" onclick={onClose}>✕</button>
         </div>
 
         <form onsubmit={(event) => {
         event.preventDefault();
         createPackingList();
         }}>
-            <label>{t.title}</label>
-            <input type="text" bind:value={title} required/>
+            <div class="form-group">
+                <label for="title">{t.title}</label>
+                <input id="title" type="text" bind:value={title} required/>
+            </div>
 
-            <label>{t.start}</label>
-            <input type="date" bind:value={startDate} required/>
+            <div class="form-group">
+                <label for="startDate">{t.start}</label>
+                <input id="startDate" type="date" bind:value={startDate} required/>
+            </div>
 
-            <label>{t.end}</label>
-            <input type="date" bind:value={endDate} required/>
+            <div class="form-group">
+                <label for="endDate">{t.end}</label>
+                <input id="endDate" type="date" bind:value={endDate} required/>
+            </div>
 
-            <label>Status</label>
-            <select bind:value={status}>
-                <option value="DRAFT">{t.draft}</option>
-            </select>
+            <div class="form-group">
+                <label for="status">Status</label>
+                <select id="status" bind:value={status}>
+                    <option value="DRAFT">{t.draft}</option>
+                </select>
+            </div>
 
-            <label>{t.comment}</label>
-            <textarea bind:value={comment}></textarea>
+            <div class="form-group">
+                <label for="comment">{t.comment}</label>
+                <textarea id="comment" bind:value={comment}></textarea>
+            </div>
 
             {#if error}
                 <p>{error}</p>
             {/if}
 
-            <button type="submit" disabled={loading}>
-                {loading ? t.creating : t.createPackingList}
-            </button>
+            <div class="modal-button">
+                <button type="submit" disabled={loading}>{loading ? t.creating : t.createPackingList}</button>
 
-            <button type="button" onclick={onClose}>
-                {t.cancel}
-            </button>
+                <button type="button" onclick={onClose}>{t.cancel}</button>
+            </div>
 
         </form>
     </div>

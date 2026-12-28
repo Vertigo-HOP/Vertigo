@@ -14,7 +14,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
@@ -42,6 +41,8 @@ class PackingListServiceTest {
 
     private PackingListRequestDTO requestDTO;
     private PackingList packingList;
+    private Equipment equipment1;
+    private Equipment equipment2;
 
     @BeforeEach
     void setUp() {
@@ -51,7 +52,6 @@ class PackingListServiceTest {
                 "Roskilde Festival",
                 LocalDate.of(2027, 6, 25),
                 LocalDate.of(2027, 6, 28),
-                PackingListStatus.DRAFT,
                 "Test Pakkeliste"
         );
         packingList = new PackingList();
@@ -59,9 +59,21 @@ class PackingListServiceTest {
         packingList.setTitle(requestDTO.title());
         packingList.setStartDate(requestDTO.startDate());
         packingList.setEndDate(requestDTO.endDate());
-        packingList.setStatus(requestDTO.status());
+        packingList.setStatus(PackingListStatus.DRAFT);
         packingList.setComment(requestDTO.comment());
         packingList.setEquipmentPackingLists(new ArrayList<>());
+
+        equipment1 = new Equipment();
+        equipment1.setEquipmentId(1);
+        equipment1.setName("PentaLED");
+        equipment1.setNumberOfUnits(10);
+        equipment1.setRepairUnits(0);
+
+        equipment2 = new Equipment();
+        equipment2.setEquipmentId(2);
+        equipment2.setName("SplitLED");
+        equipment2.setNumberOfUnits(10);
+        equipment2.setRepairUnits(0);
     }
 
     @Test
@@ -109,7 +121,6 @@ class PackingListServiceTest {
                 "Roskilde Festival",
                 LocalDate.of(2027, 6, 28),
                 LocalDate.of(2027, 6, 25),
-                PackingListStatus.DRAFT,
                 "Test pakkeliste"
         );
 
@@ -219,14 +230,10 @@ class PackingListServiceTest {
     void updatePackingListSuccess() {
 
         // ARRANGE
-        Equipment equipment = new Equipment();
-        equipment.setEquipmentId(1);
-        equipment.setName("PentaLED");
-
         EquipmentPackingList existingEquipment = new EquipmentPackingList();
         existingEquipment.setEquipmentPackingListId(1);
         existingEquipment.setPackingList(packingList);
-        existingEquipment.setEquipment(equipment);
+        existingEquipment.setEquipment(equipment1);
         existingEquipment.setQuantity(1);
         existingEquipment.setPackedQuantity(0);
 
@@ -234,11 +241,15 @@ class PackingListServiceTest {
 
         when(packingListRepository.findById(1)).thenReturn(Optional.of(packingList));
 
-        when(equipmentRepository.findById(1)).thenReturn(Optional.of(equipment));
+        when(equipmentRepository.findWithLockByEquipmentId(1)).thenReturn(Optional.of(equipment1));
+        when(equipmentPackingListRepository.findByEquipment_EquipmentIdAndPackingList_StatusAndPackingList_StartDateLessThanEqual(
+                1, PackingListStatus.RESERVED, packingList.getEndDate()))
+                .thenReturn(List.of());
 
         PackingListUpdateRequestDTO updateRequestDTO =
                 new PackingListUpdateRequestDTO(
                         "Refrakto med DSS",
+                        null,
                         List.of(new EquipmentPackingListRequestDTO(1, 5))
                 );
 
@@ -258,10 +269,6 @@ class PackingListServiceTest {
     void updatePackingListAddEquipmentSuccess() {
 
         //ARRANGE
-        Equipment equipment1 = new Equipment();
-        equipment1.setEquipmentId(1);
-        equipment1.setName("PentaLED");
-
         EquipmentPackingList existingEquipment = new EquipmentPackingList();
         existingEquipment.setEquipmentPackingListId(1);
         existingEquipment.setPackingList(packingList);
@@ -271,18 +278,24 @@ class PackingListServiceTest {
 
         packingList.getEquipmentPackingLists().add(existingEquipment);
 
-        Equipment equipment2 = new Equipment();
-        equipment2.setEquipmentId(2);
-        equipment2.setName("SplitLED");
-
         when(packingListRepository.findById(1)).thenReturn(Optional.of(packingList));
 
-        when(equipmentRepository.findById(1)).thenReturn(Optional.of(equipment1));
+        when(equipmentRepository.findWithLockByEquipmentId(1)).thenReturn(Optional.of(equipment1));
+        when(equipmentRepository.findWithLockByEquipmentId(2)).thenReturn(Optional.of(equipment2));
 
-        when(equipmentRepository.findById(2)).thenReturn(Optional.of(equipment2));
+        when(equipmentPackingListRepository
+                .findByEquipment_EquipmentIdAndPackingList_StatusAndPackingList_StartDateLessThanEqual(
+                        1, PackingListStatus.RESERVED, packingList.getEndDate()))
+                .thenReturn(List.of());
+
+        when(equipmentPackingListRepository
+                .findByEquipment_EquipmentIdAndPackingList_StatusAndPackingList_StartDateLessThanEqual(
+                        2, PackingListStatus.RESERVED, packingList.getEndDate()))
+                .thenReturn(List.of());
 
         PackingListUpdateRequestDTO updateRequestDTO = new PackingListUpdateRequestDTO(
                 "Roskilde Festival",
+                null,
                 List.of(
                         new EquipmentPackingListRequestDTO(1,1),
                         new EquipmentPackingListRequestDTO(2,3)
@@ -305,14 +318,10 @@ class PackingListServiceTest {
     void updatePackingListRemoveEquipmentSuccess() {
 
         //ARRANGE
-        Equipment equipment = new Equipment();
-        equipment.setEquipmentId(1);
-        equipment.setName("PentaLED");
-
         EquipmentPackingList existingEquipment = new EquipmentPackingList();
         existingEquipment.setEquipmentPackingListId(1);
         existingEquipment.setPackingList(packingList);
-        existingEquipment.setEquipment(equipment);
+        existingEquipment.setEquipment(equipment1);
         existingEquipment.setQuantity(1);
         existingEquipment.setPackedQuantity(0);
 
@@ -322,6 +331,7 @@ class PackingListServiceTest {
 
         PackingListUpdateRequestDTO updateRequestDTO = new PackingListUpdateRequestDTO(
                 "Roskilde Festival",
+                null,
                 List.of()
         );
 
@@ -344,6 +354,7 @@ class PackingListServiceTest {
         PackingListUpdateRequestDTO updateRequestDTO =
                 new PackingListUpdateRequestDTO(
                         "Roskilde festival",
+                        null,
                         List.of(
                                 new EquipmentPackingListRequestDTO(1, 2),
                                 new EquipmentPackingListRequestDTO(1, 5)

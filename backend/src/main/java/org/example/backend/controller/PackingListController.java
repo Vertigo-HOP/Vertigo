@@ -40,6 +40,13 @@ public class PackingListController {
         return ResponseEntity.ok(responseDTO);
     }
 
+    @GetMapping("/{packingListId}/equipment/{equipmentId}/availability")
+    public ResponseEntity<Integer> getAvailableQuantity(@PathVariable Integer packingListId, @PathVariable Integer equipmentId){
+        int availabilityQuantity = packingListService.getAvailableQuantity(packingListId, equipmentId);
+
+        return ResponseEntity.ok(availabilityQuantity);
+    }
+
     @GetMapping
     public ResponseEntity<List<PackingListResponseDTO>> readAllPackingLists() {
 

@@ -96,6 +96,15 @@ export const translations = {
         equipmentDeleted: "Udstyret er blevet slettet.",
         deleteEquipmentFailed: "Udstyret kunne ikke slettes.",
         deleteEquipmentError: "Der opstod en fejl ved sletning af udstyret.",
+        addEquipment: "Tilføj udstyr",
+        reserve: "Reserver",
+        reserving: "Reserverer...",
+        couldNotReserve: "Kunne ikke reservere pakkelisten",
+        packingListReserved: "Pakkelisten er reserveret",
+        couldNotGetAvailableQuantity: "Kunne ikke hente det tilgængelige antal",
+        loadingAvailableQuantity: "Henter tilgængeligt antal...",
+        noComment: "Ingen kommentar",
+        complete: "Fuldfør",
     },
 
     EN: {
@@ -194,5 +203,14 @@ export const translations = {
         equipmentDeleted: "Equipment was successfully deleted.",
         deleteEquipmentFailed: "Equipment could not be deleted.",
         deleteEquipmentError: "An error occurred while deleting equipment.",
+        addEquipment: "Add equipment",
+        reserve: "Reserve",
+        reserving: "Reserving...",
+        couldNotReserve: "Could not reserve packing list",
+        packingListReserved: "Packing list has been reserved",
+        couldNotGetAvailableQuantity: "Could not get available quantity",
+        loadingAvailableQuantity: "Loading available quantity...",
+        noComment: "No comment",
+        complete: "Complete",
     }
 }

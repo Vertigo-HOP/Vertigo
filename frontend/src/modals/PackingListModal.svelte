@@ -3,6 +3,8 @@
     import {translations} from "../util/translations.js";
     import {onMount} from "svelte";
     import {apiFetch} from "../services/Api.js";
+    import toastr from "toastr";
+    import "toastr/build/toastr.css";
 
     let t = $derived(translations[$language]);
 
@@ -18,9 +20,12 @@
     let loadingEquipment = $state(true);
     let equipmentError = $state("");
     let selectedEquipmentId = $state("");
+    let availableQuantity = $state(null);
+    let loadingAvailability = $state(false);
 
     let selectedQuantity = $state(1);
     let addingEquipment = $state(false);
+    let reserving = $state(false);
 
     onMount(async () => {
         try {
@@ -66,18 +71,79 @@
 
 
             if (!response.ok) {
-                throw new Error(t.couldNotAddE);
+                const errorData = await response.json();
+                throw new Error(errorData.message || t.couldNotAddE);
             }
 
             await onEquipmentAdded();
             selectedEquipmentId = "";
             selectedQuantity = 1;
+            availableQuantity = null;
 
-        }catch (err) {
+        } catch (err) {
             console.error(err);
-            equipmentError = err.message;
+            toastr.error(err.message)
         } finally {
             addingEquipment = false;
+        }
+    }
+
+    async function reservePackingList() {
+        reserving = true;
+
+        try {
+            const response = await apiFetch(`/api/packinglist/${selectedPackingList.packingListID}/reserve`,
+                {
+                    method: "PUT"
+                });
+
+            if (!response.ok) {
+                throw new Error(t.couldNotReserve);
+            }
+
+            const updatedPackingList = await response.json();
+
+            selectedPackingList = {
+                ...selectedPackingList, ...updatedPackingList
+            };
+
+            await onEquipmentAdded();
+            toastr.success(t.packingListReserved);
+        } catch (err) {
+            console.error(err);
+            toastr.error(err.message);
+        } finally {
+            reserving = false;
+        }
+    }
+
+    async function getAvailableQuantity() {
+        if (!selectedEquipmentId) {
+            availableQuantity = null;
+            return;
+        }
+
+        loadingAvailability = true;
+
+        try {
+            const response = await apiFetch(
+                `/api/packinglist/${selectedPackingList.packingListID}/equipment/${selectedEquipmentId}/availability`,
+                {
+                    method: "GET"
+                }
+            );
+
+            if(!response.ok){
+                throw new Error(t.couldNotGetAvailableQuantity);
+            }
+
+            availableQuantity = await response.json();
+        } catch (err) {
+            console.error(err);
+            availableQuantity = null;
+            toastr.error(t.couldNotGetAvailableQuantity);
+        } finally {
+            loadingAvailability = false;
         }
     }
 
@@ -115,55 +181,63 @@
 
                 <p>
                     <strong>{t.comment}:</strong>
-                    {selectedPackingList.comment || "No comment"}
+                    {selectedPackingList.comment || t.noComment}
                 </p>
             </div>
 
-            <h3>{t.equipment}</h3>
-            {#if loadingEquipment}
-                <p>{t.loadingE}...</p>
+            {#if selectedPackingList.status === "DRAFT"}
+                <h3>{t.addEquipment}</h3>
+                {#if loadingEquipment}
+                    <p>{t.loadingE}...</p>
 
-            {:else if equipmentError}
-                <p>{equipmentError}</p>
+                {:else if equipmentError}
+                    <p>{equipmentError}</p>
 
-            {:else}
-                <div class="add-equipment">
-                    <div class="form-group">
+                {:else}
+                    <div class="add-equipment">
+                        <div class="form-group">
 
-                        <label for="equipment">{t.chooseE}</label>
+                            <label for="equipment">{t.chooseE}</label>
 
-                        <select id="equipment" bind:value={selectedEquipmentId}>
-                            <option value="">{t.chooseE}...</option>
+                            <select id="equipment" bind:value={selectedEquipmentId} onchange={getAvailableQuantity}>
+                                <option value="">{t.chooseE}...</option>
 
-                            {#each equipmentList as equipment (equipment.equipmentId)}
-                                <option value={equipment.equipmentId}>
-                                    {equipment.name} ({equipment.numberOfUnits} {t.pcs})
-                                </option>
-                            {/each}
-                        </select>
+                                {#each equipmentList as equipment (equipment.equipmentId)}
+                                    <option value={equipment.equipmentId}>
+                                        {equipment.name} ({equipment.numberOfUnits} {t.pcs})
+                                    </option>
+                                {/each}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="quantity">{t.quantity}</label>
+
+                            {#if loadingAvailability}
+                                <p>{t.loadingAvailableQuantity}</p>
+                            {:else if availableQuantity !== null}
+                                 <p>{availableQuantity} {t.pcs} {t.available}</p>
+                            {/if}
+
+                            <input
+                                    id="quantity"
+                                    type="number"
+                                    min="1"
+                                    max={availableQuantity ?? undefined}
+                                    step="1"
+                                    bind:value={selectedQuantity}
+                            />
+                        </div>
+
+                        <button
+                                onclick={addEquipment}
+                                disabled={!selectedEquipmentId || addingEquipment}
+                        >
+                            {addingEquipment ? t.adding : t.add}
+                        </button>
                     </div>
-
-                    <div class="form-group">
-                        <label for="quantity">{t.quantity}</label>
-
-                        <input
-                                id="quantity"
-                                type="number"
-                                min="1"
-                                step="1"
-                                bind:value={selectedQuantity}
-                        />
-                    </div>
-
-                    <button
-                            onclick={addEquipment}
-                            disabled={!selectedEquipmentId || addingEquipment}
-                    >
-                        {addingEquipment ? t.adding : t.add}
-                    </button>
-                </div>
+                {/if}
             {/if}
-
             {#if !selectedPackingList.equipment || selectedPackingList.equipment.length === 0}
                 <p>{t.noEquipment}.</p>
 
@@ -177,6 +251,16 @@
                     </div>
                 {/each}
             {/if}
+
+            <div class="packing-list-actions">
+                {#if selectedPackingList.status === "DRAFT"}
+                    <button onclick={reservePackingList} disabled={reserving}>
+                        {reserving ? t.reserving : t.reserve}
+                    </button>
+                {:else if selectedPackingList.status === "RESERVED"}
+                    <button disabled>{t.complete}</button>
+                {/if}
+            </div>
         {/if}
     </div>
 </div>
@@ -220,6 +304,7 @@
     .modal-details {
         margin-top: 20px;
         color: #a0a0ad;
+        margin-bottom: 25px;
     }
 
     .equipment-item {
@@ -230,5 +315,13 @@
     .equipment-item p {
         color: #a0a0ad;
         font-size: 13px;
+    }
+
+    .packing-list-actions {
+        display: flex;
+        justify-content: center;
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid #30313e;
     }
 </style>

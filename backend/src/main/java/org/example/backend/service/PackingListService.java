@@ -202,6 +202,37 @@ public class PackingListService {
                 )).toList();
     }
 
+    @Transactional
+    public EquipmentPackingListResponseDTO updatePackedQuantity(Integer packingListId, Integer equipmentPackingListId, Integer packedQuantity){
+        PackingList packingList = packingListRepository.findById(packingListId)
+                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Packing list not found"));
+
+        if (packingList.getStatus() != PackingListStatus.DRAFT){
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Only draft packing lists can update packed quantity");
+        }
+
+        EquipmentPackingList item = equipmentPackingListRepository.findById(equipmentPackingListId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Equipment not found in packing list"));
+
+        if(!item.getPackingList().getPackingListId().equals(packingListId)){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Equipment not found in packing list");
+        }
+
+        if(packedQuantity < 0 || packedQuantity > item.getQuantity()){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Packed quantity must be between 0 and the required quantity");
+        }
+
+        item.setPackedQuantity(packedQuantity);
+        EquipmentPackingList updatedItem = equipmentPackingListRepository.save(item);
+
+        return new EquipmentPackingListResponseDTO(
+                updatedItem.getEquipmentPackingListId(),
+                updatedItem.getEquipment().getEquipmentId(),
+                updatedItem.getQuantity(),
+                updatedItem.getPackedQuantity()
+        );
+    }
+
 
     @Transactional(readOnly = true)
     //sørger for, at vi kan hente pakkelistens tilknyttede udstyr, mens databaseforbindelsens transaktion stadig er aktiv.

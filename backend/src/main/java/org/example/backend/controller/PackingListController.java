@@ -47,6 +47,15 @@ public class PackingListController {
         return ResponseEntity.ok(availabilityQuantity);
     }
 
+    @PutMapping("/{packingListId}/equipment/{equipmentPackingListId}/packed")
+    public ResponseEntity<EquipmentPackingListResponseDTO> updatePackedQuantity(@PathVariable Integer packingListId,
+                                                                                @PathVariable Integer equipmentPackingListId,
+                                                                                @RequestParam Integer packedQuantity){
+        EquipmentPackingListResponseDTO responseDTO = packingListService.updatePackedQuantity(packingListId, equipmentPackingListId, packedQuantity);
+
+        return ResponseEntity.ok(responseDTO);
+    }
+
     @GetMapping
     public ResponseEntity<List<PackingListResponseDTO>> readAllPackingLists() {
 

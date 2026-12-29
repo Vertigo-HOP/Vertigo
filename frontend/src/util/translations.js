@@ -105,6 +105,7 @@ export const translations = {
         loadingAvailableQuantity: "Henter tilgængeligt antal...",
         noComment: "Ingen kommentar",
         complete: "Fuldfør",
+        packedQuantity: "Pakket",
     },
 
     EN: {
@@ -212,5 +213,6 @@ export const translations = {
         loadingAvailableQuantity: "Loading available quantity...",
         noComment: "No comment",
         complete: "Complete",
+        packedQuantity: "Packed",
     }
 }

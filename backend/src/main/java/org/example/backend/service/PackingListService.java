@@ -148,6 +148,13 @@ public class PackingListService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Only reserved packing lists can be completed");
         }
 
+        boolean allEquipmentUnpacked = packingList.getEquipmentPackingLists().stream()
+                .allMatch(item -> item.getPackedQuantity() == 0);
+
+        if(!allEquipmentUnpacked){
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "All equipment must be unpacked before completing the packing list");
+        }
+
         packingList.setStatus(PackingListStatus.COMPLETED);
         PackingList completedPackingList = packingListRepository.save(packingList);
 
@@ -166,7 +173,7 @@ public class PackingListService {
                 );
 
         // Calculate the total quantity already reserved
-        int reservedUnits = reservations.stream().mapToInt(EquipmentPackingList::getQuantity).sum();
+        int reservedUnits = reservations.stream().mapToInt(EquipmentPackingList::getPackedQuantity).sum();
 
         // Calculate the remaining available equipment
         int availableUnits = equipment.getNumberOfUnits() - equipment.getRepairUnits() - reservedUnits;
@@ -231,8 +238,8 @@ public class PackingListService {
         PackingList packingList = packingListRepository.findById(packingListId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Packing list not found"));
 
-        if (packingList.getStatus() != PackingListStatus.DRAFT) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Only draft packing lists can update packed quantity");
+        if (packingList.getStatus() == PackingListStatus.COMPLETED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Completed packing lists cannot be changed");
         }
 
         EquipmentPackingList item = equipmentPackingListRepository.findById(equipmentPackingListId)
@@ -244,6 +251,11 @@ public class PackingListService {
 
         if (packedQuantity < 0 || packedQuantity > item.getQuantity()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Packed quantity must be between 0 and the required quantity");
+        }
+
+        //Reserved packing lists can only decrease packed quantity
+        if (packingList.getStatus() == PackingListStatus.RESERVED && packedQuantity > item.getPackedQuantity()){
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Packed quantity can only be decreased for reserved packing lists");
         }
 
         item.setPackedQuantity(packedQuantity);

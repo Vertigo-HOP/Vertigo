@@ -108,6 +108,10 @@ export const translations = {
         packedQuantity: "Pakket",
         allEquipmentMustBePacked: "Alt udstyr skal være pakket, før pakkelisten kan reserveres.",
         equipmentAlreadyAdded: "Udstyret er allerede tilføjet til pakkelisten.",
+        allEquipmentMustBeUnpacked: "Alt udstyr skal være udpakket, før pakkelisten kan afsluttes.",
+        couldNotCompletePackingList: "Kunne ikke afslutte pakkelisten.",
+        packingListCompleted: "Pakkelisten er afsluttet!",
+        completing: "Afslutter...",
     },
 
     EN: {
@@ -218,5 +222,9 @@ export const translations = {
         packedQuantity: "Packed",
         allEquipmentMustBePacked: "All equipment must be fully packed before the packing list can be reserved.",
         equipmentAlreadyAdded: "This equipment has already been added to the packing list.",
+        allEquipmentMustBeUnpacked: "All equipment must be unpacked before completing the packing list.",
+        couldNotCompletePackingList: "Could not complete packing list.",
+        packingListCompleted: "Packing list completed!",
+        completing: "Completing...",
     }
 }

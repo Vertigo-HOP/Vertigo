@@ -242,8 +242,8 @@ class PackingListServiceTest {
         when(packingListRepository.findById(1)).thenReturn(Optional.of(packingList));
 
         when(equipmentRepository.findWithLockByEquipmentId(1)).thenReturn(Optional.of(equipment1));
-        when(equipmentPackingListRepository.findByEquipment_EquipmentIdAndPackingList_StatusAndPackingList_StartDateLessThanEqual(
-                1, PackingListStatus.RESERVED, packingList.getEndDate()))
+        when(equipmentPackingListRepository.findByEquipment_EquipmentIdAndPackingList_StatusAndPackingList_StartDateLessThanEqualAndPackingList_EndDateGreaterThanEqual(
+                1, PackingListStatus.RESERVED, packingList.getEndDate(), packingList.getStartDate()))
                 .thenReturn(List.of());
 
         PackingListUpdateRequestDTO updateRequestDTO =
@@ -284,13 +284,13 @@ class PackingListServiceTest {
         when(equipmentRepository.findWithLockByEquipmentId(2)).thenReturn(Optional.of(equipment2));
 
         when(equipmentPackingListRepository
-                .findByEquipment_EquipmentIdAndPackingList_StatusAndPackingList_StartDateLessThanEqual(
-                        1, PackingListStatus.RESERVED, packingList.getEndDate()))
+                .findByEquipment_EquipmentIdAndPackingList_StatusAndPackingList_StartDateLessThanEqualAndPackingList_EndDateGreaterThanEqual(
+                        1, PackingListStatus.RESERVED, packingList.getEndDate(), packingList.getStartDate()))
                 .thenReturn(List.of());
 
         when(equipmentPackingListRepository
-                .findByEquipment_EquipmentIdAndPackingList_StatusAndPackingList_StartDateLessThanEqual(
-                        2, PackingListStatus.RESERVED, packingList.getEndDate()))
+                .findByEquipment_EquipmentIdAndPackingList_StatusAndPackingList_StartDateLessThanEqualAndPackingList_EndDateGreaterThanEqual(
+                        2, PackingListStatus.RESERVED, packingList.getEndDate(), packingList.getStartDate()))
                 .thenReturn(List.of());
 
         PackingListUpdateRequestDTO updateRequestDTO = new PackingListUpdateRequestDTO(

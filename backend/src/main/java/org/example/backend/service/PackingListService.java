@@ -67,7 +67,7 @@ public class PackingListService {
                         HttpStatus.NOT_FOUND, "Packing list not found"));
 
         // Only allow equipment to be added to draft packing lists
-        if (packingList.getStatus() != PackingListStatus.DRAFT){
+        if (packingList.getStatus() != PackingListStatus.DRAFT) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Equipment can only be added to draft packing lists");
         }
 
@@ -102,27 +102,27 @@ public class PackingListService {
     }
 
     @Transactional
-    public PackingListResponseDTO reservePackingList(Integer packingListId){
+    public PackingListResponseDTO reservePackingList(Integer packingListId) {
         PackingList packingList = packingListRepository.findById(packingListId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Packing list not found"));
 
         // Ensure packing list is still a draft
-        if (packingList.getStatus() != PackingListStatus.DRAFT){
+        if (packingList.getStatus() != PackingListStatus.DRAFT) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Packing list cannot be reserved");
         }
 
         List<EquipmentPackingListRequestDTO> equipmentItems =
                 packingList.getEquipmentPackingLists().stream()
                         .map(
-                        item -> new EquipmentPackingListRequestDTO(
-                                item.getEquipment().getEquipmentId(),
-                                item.getQuantity()))
+                                item -> new EquipmentPackingListRequestDTO(
+                                        item.getEquipment().getEquipmentId(),
+                                        item.getQuantity()))
                         .toList();
 
         boolean allEquipmentPacked = packingList.getEquipmentPackingLists().stream()
                 .allMatch(item -> item.getPackedQuantity().equals(item.getQuantity()));
 
-        if(!allEquipmentPacked){
+        if (!allEquipmentPacked) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "All equipment must be fully packed before reservation");
         }
 
@@ -139,13 +139,30 @@ public class PackingListService {
         );
     }
 
+    @Transactional
+    public PackingListResponseDTO completePackingList(Integer packingListId) {
+        PackingList packingList = packingListRepository.findById(packingListId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Packing list not found"));
+
+        if (packingList.getStatus() != PackingListStatus.RESERVED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Only reserved packing lists can be completed");
+        }
+
+        packingList.setStatus(PackingListStatus.COMPLETED);
+        PackingList completedPackingList = packingListRepository.save(packingList);
+
+        return new PackingListResponseDTO(completedPackingList.getPackingListId(), completedPackingList.getTitle(),
+                completedPackingList.getStartDate(), completedPackingList.getEndDate(), completedPackingList.getStatus(),
+                completedPackingList.getComment());
+    }
+
     // Validates equipment availability for a given packing list period.
-    private int validateEquipmentAvailability(Equipment equipment, Integer requestedQuantity, PackingList packingList){
+    private int validateEquipmentAvailability(Equipment equipment, Integer requestedQuantity, PackingList packingList) {
 
         // Find existing reservations that started before the requested end date
         List<EquipmentPackingList> reservations =
-                equipmentPackingListRepository.findByEquipment_EquipmentIdAndPackingList_StatusAndPackingList_StartDateLessThanEqual(
-                        equipment.getEquipmentId(), PackingListStatus.RESERVED, packingList.getEndDate()
+                equipmentPackingListRepository.findByEquipment_EquipmentIdAndPackingList_StatusAndPackingList_StartDateLessThanEqualAndPackingList_EndDateGreaterThanEqual(
+                        equipment.getEquipmentId(), PackingListStatus.RESERVED, packingList.getEndDate(), packingList.getStartDate()
                 );
 
         // Calculate the total quantity already reserved
@@ -155,7 +172,7 @@ public class PackingListService {
         int availableUnits = equipment.getNumberOfUnits() - equipment.getRepairUnits() - reservedUnits;
 
         // Ensure enough equipment is available
-        if (requestedQuantity != null && requestedQuantity > availableUnits){
+        if (requestedQuantity != null && requestedQuantity > availableUnits) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Not enough available equipment: " + equipment.getName());
         }
 
@@ -163,16 +180,16 @@ public class PackingListService {
     }
 
     // Locks equipment and validates availability before making reservations.
-    private Map<Integer, Equipment> lockAndValidateEquipment(List<EquipmentPackingListRequestDTO> equipmentItems, PackingList packingList){
+    private Map<Integer, Equipment> lockAndValidateEquipment(List<EquipmentPackingListRequestDTO> equipmentItems, PackingList packingList) {
         // sort equipment by id to ensure consistent locking order
         List<EquipmentPackingListRequestDTO> sortedEquipment = equipmentItems.stream()
-                .sorted((a,b) -> Integer.compare(
+                .sorted((a, b) -> Integer.compare(
                         a.equipmentId(), b.equipmentId()))
                 .toList();
 
         Map<Integer, Equipment> lockedEquipment = new HashMap<>();
 
-        for (EquipmentPackingListRequestDTO item : sortedEquipment){
+        for (EquipmentPackingListRequestDTO item : sortedEquipment) {
             Equipment equipment = equipmentRepository.findWithLockByEquipmentId(item.equipmentId())
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Equipment not found"));
 
@@ -185,9 +202,9 @@ public class PackingListService {
     }
 
     // Retrieves the available quantity of equipment for a specific packing list.
-    public int getAvailableQuantity(Integer packingListId, Integer equipmentId){
+    public int getAvailableQuantity(Integer packingListId, Integer equipmentId) {
         PackingList packingList = packingListRepository.findById(packingListId)
-                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Packing list not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Packing list not found"));
 
         Equipment equipment = equipmentRepository.findById(equipmentId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Equipment not found"));
@@ -210,22 +227,22 @@ public class PackingListService {
     }
 
     @Transactional
-    public EquipmentPackingListResponseDTO updatePackedQuantity(Integer packingListId, Integer equipmentPackingListId, Integer packedQuantity){
+    public EquipmentPackingListResponseDTO updatePackedQuantity(Integer packingListId, Integer equipmentPackingListId, Integer packedQuantity) {
         PackingList packingList = packingListRepository.findById(packingListId)
-                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Packing list not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Packing list not found"));
 
-        if (packingList.getStatus() != PackingListStatus.DRAFT){
+        if (packingList.getStatus() != PackingListStatus.DRAFT) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Only draft packing lists can update packed quantity");
         }
 
         EquipmentPackingList item = equipmentPackingListRepository.findById(equipmentPackingListId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Equipment not found in packing list"));
 
-        if(!item.getPackingList().getPackingListId().equals(packingListId)){
+        if (!item.getPackingList().getPackingListId().equals(packingListId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Equipment not found in packing list");
         }
 
-        if(packedQuantity < 0 || packedQuantity > item.getQuantity()){
+        if (packedQuantity < 0 || packedQuantity > item.getQuantity()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Packed quantity must be between 0 and the required quantity");
         }
 

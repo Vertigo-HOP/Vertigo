@@ -379,6 +379,21 @@ public class PackingListService {
         return readPackingListById(packingListId);
     }
 
+    @Transactional
+    public void deletePackingList(Integer packingListId){
+        PackingList packingList = packingListRepository.findById(packingListId)
+                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Packing list not found"));
+
+        if (packingList.getStatus() != PackingListStatus.COMPLETED){
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Only completed packing lists can be deleted");
+        }
+
+        //delete associated equipment entries first
+        equipmentPackingListRepository.deleteAll(packingList.getEquipmentPackingLists());
+
+        //delete packing list
+        packingListRepository.delete(packingList);
+    }
 }
 
 

@@ -23,6 +23,7 @@
   import "./styles/category.css";
   import "./styles/modal.css";
   import "./styles/error.css";
+  import "./styles/availabilityBar.css";
 
 </script>
 <div class="layout-container">

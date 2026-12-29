@@ -451,20 +451,4 @@
         opacity: 0.4;
         cursor: not-allowed;
     }
-
-    /* Reuse availability bar styling */
-    .availability-bar {
-        width: 100%;
-        height: 6px;
-        background-color: var(--color-surface);
-        border-radius: 10px;
-        overflow: hidden;
-    }
-
-    .availability-progress {
-        height: 100%;
-        background-color: var(--color-availability);
-        border-radius: 10px;
-        transition: width 0.3s ease;
-    }
 </style>

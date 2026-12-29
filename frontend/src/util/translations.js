@@ -106,6 +106,8 @@ export const translations = {
         noComment: "Ingen kommentar",
         complete: "Fuldfør",
         packedQuantity: "Pakket",
+        allEquipmentMustBePacked: "Alt udstyr skal være pakket, før pakkelisten kan reserveres.",
+        equipmentAlreadyAdded: "Udstyret er allerede tilføjet til pakkelisten.",
     },
 
     EN: {
@@ -214,5 +216,7 @@ export const translations = {
         noComment: "No comment",
         complete: "Complete",
         packedQuantity: "Packed",
+        allEquipmentMustBePacked: "All equipment must be fully packed before the packing list can be reserved.",
+        equipmentAlreadyAdded: "This equipment has already been added to the packing list.",
     }
 }

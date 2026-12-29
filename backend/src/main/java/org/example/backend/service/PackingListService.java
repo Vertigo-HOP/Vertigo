@@ -119,6 +119,13 @@ public class PackingListService {
                                 item.getQuantity()))
                         .toList();
 
+        boolean allEquipmentPacked = packingList.getEquipmentPackingLists().stream()
+                .allMatch(item -> item.getPackedQuantity().equals(item.getQuantity()));
+
+        if(!allEquipmentPacked){
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "All equipment must be fully packed before reservation");
+        }
+
         lockAndValidateEquipment(equipmentItems, packingList);
 
         // Update the packing list status

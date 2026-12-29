@@ -73,6 +73,11 @@
 
             if (!response.ok) {
                 const errorData = await response.json();
+
+                if (response.status === 409 && errorData.message === "Equipment is already added to the packing list") {
+                    throw new Error(t.equipmentAlreadyAdded);
+                }
+
                 throw new Error(errorData.message || t.couldNotAddE);
             }
 
@@ -125,6 +130,13 @@
     }
 
     async function reservePackingList() {
+        const allEquipmentPacked = selectedPackingList.equipment.every(item => item.packedQuantity === item.quantity);
+
+        if(!allEquipmentPacked){
+            toastr.error(t.allEquipmentMustBePacked);
+            return;
+        }
+
         reserving = true;
 
         try {

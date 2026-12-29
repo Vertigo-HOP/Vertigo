@@ -132,7 +132,8 @@ public class PackingListService {
         );
     }
 
-    private void validateEquipmentAvailability(Equipment equipment, Integer requestedQuantity, PackingList packingList){
+    // Validates equipment availability for a given packing list period.
+    private int validateEquipmentAvailability(Equipment equipment, Integer requestedQuantity, PackingList packingList){
 
         // Find existing reservations that started before the requested end date
         List<EquipmentPackingList> reservations =
@@ -147,11 +148,14 @@ public class PackingListService {
         int availableUnits = equipment.getNumberOfUnits() - equipment.getRepairUnits() - reservedUnits;
 
         // Ensure enough equipment is available
-        if (requestedQuantity > availableUnits){
+        if (requestedQuantity != null && requestedQuantity > availableUnits){
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Not enough available equipment: " + equipment.getName());
         }
+
+        return availableUnits;
     }
 
+    // Locks equipment and validates availability before making reservations.
     private Map<Integer, Equipment> lockAndValidateEquipment(List<EquipmentPackingListRequestDTO> equipmentItems, PackingList packingList){
         // sort equipment by id to ensure consistent locking order
         List<EquipmentPackingListRequestDTO> sortedEquipment = equipmentItems.stream()
@@ -171,6 +175,17 @@ public class PackingListService {
         }
 
         return lockedEquipment;
+    }
+
+    // Retrieves the available quantity of equipment for a specific packing list.
+    public int getAvailableQuantity(Integer packingListId, Integer equipmentId){
+        PackingList packingList = packingListRepository.findById(packingListId)
+                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Packing list not found"));
+
+        Equipment equipment = equipmentRepository.findById(equipmentId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Equipment not found"));
+
+        return validateEquipmentAvailability(equipment, null, packingList);
     }
 
     public List<PackingListResponseDTO> readAllPackingLists() {

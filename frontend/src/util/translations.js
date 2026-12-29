@@ -112,6 +112,10 @@ export const translations = {
         couldNotCompletePackingList: "Kunne ikke afslutte pakkelisten.",
         packingListCompleted: "Pakkelisten er afsluttet!",
         completing: "Afslutter...",
+        deletePackingList: "Slet pakkeliste",
+        deletePackingListFailed: "Pakkelisten kunne ikke slettes.",
+        deletePackingListError: "Der opstod en fejl ved sletning af pakkelisten.",
+        packingListDeleted: "Pakkelisten er slettet.",
     },
 
     EN: {
@@ -226,5 +230,9 @@ export const translations = {
         couldNotCompletePackingList: "Could not complete packing list.",
         packingListCompleted: "Packing list completed!",
         completing: "Completing...",
+        deletePackingList: "Delete packing list",
+        deletePackingListFailed: "Could not delete packing list.",
+        deletePackingListError: "An error occurred while deleting the packing list.",
+        packingListDeleted: "Packing list has been deleted.",
     }
 }

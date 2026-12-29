@@ -374,6 +374,37 @@ class PackingListServiceTest {
         verify(equipmentPackingListRepository, never()).save(any());
     }
 
+    @Test
+    void deletePackingListSuccess(){
+        // arrange
+        packingList.setStatus(PackingListStatus.COMPLETED);
+
+        when(packingListRepository.findById(1))
+                .thenReturn(Optional.of(packingList));
+
+        // act
+        packingListService.deletePackingList(1);
+
+        // assert
+        verify(packingListRepository, times(1)).findById(1);
+        verify(equipmentPackingListRepository, times(1)).deleteAll(packingList.getEquipmentPackingLists());
+        verify(packingListRepository, times(1)).delete(packingList);
+    }
+
+    @Test
+    void deletePackingListFail(){
+        // arrange
+        packingList.setStatus(PackingListStatus.DRAFT);
+
+        when(packingListRepository.findById(1)).thenReturn(Optional.of(packingList));
+
+        // act && assert
+        assertThrows(ResponseStatusException.class, () -> {packingListService.deletePackingList(1);});
+
+        verify(packingListRepository, times(1)).findById(1);
+        verify(equipmentPackingListRepository, never()).deleteAll(anyList());
+        verify(packingListRepository, never()).delete(any(PackingList.class));
+    }
 
 
 }

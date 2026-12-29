@@ -20,6 +20,8 @@
     let loadingEquipment = $state(true);
     let equipmentError = $state("");
     let selectedEquipmentId = $state("");
+    let availableQuantity = $state(null);
+    let loadingAvailability = $state(false);
 
     let selectedQuantity = $state(1);
     let addingEquipment = $state(false);
@@ -69,16 +71,18 @@
 
 
             if (!response.ok) {
-                throw new Error(t.couldNotAddE);
+                const errorData = await response.json();
+                throw new Error(errorData.message || t.couldNotAddE);
             }
 
             await onEquipmentAdded();
             selectedEquipmentId = "";
             selectedQuantity = 1;
+            availableQuantity = null;
 
         } catch (err) {
             console.error(err);
-            equipmentError = err.message;
+            toastr.error(err.message)
         } finally {
             addingEquipment = false;
         }
@@ -110,6 +114,36 @@
             toastr.error(err.message);
         } finally {
             reserving = false;
+        }
+    }
+
+    async function getAvailableQuantity() {
+        if (!selectedEquipmentId) {
+            availableQuantity = null;
+            return;
+        }
+
+        loadingAvailability = true;
+
+        try {
+            const response = await apiFetch(
+                `/api/packinglist/${selectedPackingList.packingListID}/equipment/${selectedEquipmentId}/availability`,
+                {
+                    method: "GET"
+                }
+            );
+
+            if(!response.ok){
+                throw new Error(t.couldNotGetAvailableQuantity);
+            }
+
+            availableQuantity = await response.json();
+        } catch (err) {
+            console.error(err);
+            availableQuantity = null;
+            toastr.error(t.couldNotGetAvailableQuantity);
+        } finally {
+            loadingAvailability = false;
         }
     }
 
@@ -147,7 +181,7 @@
 
                 <p>
                     <strong>{t.comment}:</strong>
-                    {selectedPackingList.comment || "No comment"}
+                    {selectedPackingList.comment || t.noComment}
                 </p>
             </div>
 
@@ -165,7 +199,7 @@
 
                             <label for="equipment">{t.chooseE}</label>
 
-                            <select id="equipment" bind:value={selectedEquipmentId}>
+                            <select id="equipment" bind:value={selectedEquipmentId} onchange={getAvailableQuantity}>
                                 <option value="">{t.chooseE}...</option>
 
                                 {#each equipmentList as equipment (equipment.equipmentId)}
@@ -179,10 +213,17 @@
                         <div class="form-group">
                             <label for="quantity">{t.quantity}</label>
 
+                            {#if loadingAvailability}
+                                <p>{t.loadingAvailableQuantity}</p>
+                            {:else if availableQuantity !== null}
+                                 <p>{availableQuantity} {t.pcs} {t.available}</p>
+                            {/if}
+
                             <input
                                     id="quantity"
                                     type="number"
                                     min="1"
+                                    max={availableQuantity ?? undefined}
                                     step="1"
                                     bind:value={selectedQuantity}
                             />
@@ -217,7 +258,7 @@
                         {reserving ? t.reserving : t.reserve}
                     </button>
                 {:else if selectedPackingList.status === "RESERVED"}
-                    <button disabled>Complete</button>
+                    <button disabled>{t.complete}</button>
                 {/if}
             </div>
         {/if}

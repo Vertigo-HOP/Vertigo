@@ -101,6 +101,10 @@ export const translations = {
         reserving: "Reserverer...",
         couldNotReserve: "Kunne ikke reservere pakkelisten",
         packingListReserved: "Pakkelisten er reserveret",
+        couldNotGetAvailableQuantity: "Kunne ikke hente det tilgængelige antal",
+        loadingAvailableQuantity: "Henter tilgængeligt antal...",
+        noComment: "Ingen kommentar",
+        complete: "Fuldfør",
     },
 
     EN: {
@@ -204,5 +208,9 @@ export const translations = {
         reserving: "Reserving...",
         couldNotReserve: "Could not reserve packing list",
         packingListReserved: "Packing list has been reserved",
+        couldNotGetAvailableQuantity: "Could not get available quantity",
+        loadingAvailableQuantity: "Loading available quantity...",
+        noComment: "No comment",
+        complete: "Complete",
     }
 }

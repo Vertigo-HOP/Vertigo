@@ -6,7 +6,10 @@
     import CreatePackingListModal from "../modals/CreatePackingListModal.svelte";
     import toastr from "toastr";
     import "toastr/build/toastr.css";
-    import { apiFetch } from "../services/Api.js";
+    import {apiFetch} from "../services/Api.js";
+    import DeletePackingListModal from "../modals/DeletePackingListModal.svelte";
+    import {Trash2} from 'lucide-svelte';
+
 
     let t = $derived(translations[$language]);
 
@@ -18,7 +21,8 @@
     let showModal = $state(false);
     let loadingDetails = $state(false);
     let detailError = $state("");
-
+    let showDeleteModal = $state(false);
+    let selectedPackingListToDelete = $state(null);
     let showCreateModal = $state(false);
 
 
@@ -74,7 +78,7 @@
     // genindlæser pakkeliste efter tilføjelse af udstyr
     async function refreshSelectedPackingList() {
         try {
-            const id =  selectedPackingList?.packingListID;
+            const id = selectedPackingList?.packingListID;
 
             if (!id) {
                 throw new Error(t.CouldNotFindListID);
@@ -130,7 +134,7 @@
 
             if (!response.ok) {
                 throw new Error(t.couldNotGet);
-        }
+            }
 
             packingList = await response.json();
 
@@ -146,6 +150,20 @@
         toastr.success("Pakkelisten er oprettet!");
     }
 
+    function openDeleteModal(event, item) {
+        event.stopPropagation();
+        selectedPackingListToDelete = item;
+        showDeleteModal = true;
+    }
+
+    function closeDeleteModal() {
+        showDeleteModal = false;
+        selectedPackingListToDelete = null;
+    }
+
+    async function handlePackingListDeleted() {
+        await refreshPackingLists();
+    }
 </script>
 
 <div class="page-content">
@@ -153,66 +171,78 @@
         <h1></h1>
         <button onclick={openCreateModal}>+</button>
     </div>
-{#if loadingLists}
-    <p>{t.loading} {t.packingLists}...</p>
+    {#if loadingLists}
+        <p>{t.loading} {t.packingLists}...</p>
 
-{:else if error}
-    <p>{error}</p>
+    {:else if error}
+        <p>{error}</p>
 
-{:else if packingList.length === 0}
-    <p>{t.noPackingListsFound}</p>
+    {:else if packingList.length === 0}
+        <p>{t.noPackingListsFound}</p>
 
-{:else}
-    <div class="packing-list-container">
-        {#each packingList as item (item.packingListId)}
-            <div
-                    class="packing-list-card"
-                    role="button"
-                    tabindex="0"
-                    onclick={()=> openPackingList(item.packingListId)}
-                    onkeydown={(event) => handleCardKeydown(event, item.packingListId)}
-            >
-                <div class="packing-list-card-header">
+    {:else}
+        <div class="packing-list-container">
+            {#each packingList as item (item.packingListId)}
+                <div
+                        class="packing-list-card"
+                        role="button"
+                        tabindex="0"
+                        onclick={()=> openPackingList(item.packingListId)}
+                        onkeydown={(event) => handleCardKeydown(event, item.packingListId)}
+                >
+                    <div class="packing-list-card-header">
                 <span class="status">
                     {item.status}
                 </span>
-                </div>
 
-                <h2>{item.title}</h2>
-
-                <div class="dates">
-                    <p>{item.startDate} - {item.endDate}</p>
-                </div>
-
-                {#if item.comment}
-                    <div class="comment">
-                        <p>{item.comment}</p>
+                        {#if item.status === "COMPLETED"}
+                            <button class="delete-packing-list-button" type="button"
+                                    onclick={(event) => openDeleteModal(event, item)}>
+                                <Trash2 size={18}/>
+                            </button>
+                        {/if}
                     </div>
 
-                {/if}
-            </div>
+                    <h2>{item.title}</h2>
 
-        {/each}
-    </div>
+                    <div class="dates">
+                        <p>{item.startDate} - {item.endDate}</p>
+                    </div>
 
-{/if}
-{#if showModal}
-    <PackingListModal
-            selectedPackingList={selectedPackingList}
-            loadingDetails={loadingDetails}
-            detailError={detailError}
-            onClose={closeModal}
-            onEquipmentAdded={refreshSelectedPackingList}
-    />
+                    {#if item.comment}
+                        <div class="comment">
+                            <p>{item.comment}</p>
+                        </div>
 
-{/if}
+                    {/if}
+                </div>
 
-{#if showCreateModal}
-    <CreatePackingListModal
-            onClose={closeCreateModal}
-            onCreated={handlePackingListCreated}
-    />
-{/if}
+            {/each}
+        </div>
+
+    {/if}
+    {#if showModal}
+        <PackingListModal
+                selectedPackingList={selectedPackingList}
+                loadingDetails={loadingDetails}
+                detailError={detailError}
+                onClose={closeModal}
+                onEquipmentAdded={refreshSelectedPackingList}
+        />
+
+    {/if}
+
+    {#if showCreateModal}
+        <CreatePackingListModal
+                onClose={closeCreateModal}
+                onCreated={handlePackingListCreated}
+        />
+    {/if}
+
+    {#if showDeleteModal}
+        <DeletePackingListModal packingList={selectedPackingListToDelete} onCancel={closeDeleteModal}
+                                onDeleted={handlePackingListDeleted}/>
+    {/if}
 </div>
 
 <!-- ----------------------- styling --------------------------- -->
@@ -241,7 +271,34 @@
     }
 
     .packing-list-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
         margin-bottom: 20px;
+    }
+
+    .delete-packing-list-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border: none;
+        border-radius: 8px;
+        background-color: #30313e;
+        color: #a0a0ad;
+        cursor: pointer;
+        transition: background-color 0.2s, color 0.2s;
+    }
+
+    .delete-packing-list-button:hover {
+        background-color: #4a252b;
+        color: #ff6b6b;
+    }
+
+    .delete-packing-list-button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
     }
 
     .status {

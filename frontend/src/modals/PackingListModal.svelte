@@ -27,6 +27,7 @@
     let addingEquipment = $state(false);
     let reserving = $state(false);
     let updatingPackedQuantity = $state(false);
+    let completing = $state(false);
 
     onMount(async () => {
         try {
@@ -132,7 +133,7 @@
     async function reservePackingList() {
         const allEquipmentPacked = selectedPackingList.equipment.every(item => item.packedQuantity === item.quantity);
 
-        if(!allEquipmentPacked){
+        if (!allEquipmentPacked) {
             toastr.error(t.allEquipmentMustBePacked);
             return;
         }
@@ -163,6 +164,45 @@
         } finally {
             reserving = false;
         }
+    }
+
+    async function completePackingList() {
+        const allEquipmentUnpacked = selectedPackingList.equipment.every(
+            item => item.packedQuantity === 0
+        );
+
+        if (!allEquipmentUnpacked) {
+            toastr.error(t.allEquipmentMustBeUnpacked);
+            return;
+        }
+
+        completing = true;
+
+        try {
+            const response = await apiFetch(
+                `/api/packinglist/${selectedPackingList.packingListID}/complete`,
+                {
+                    method: "PUT"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(t.couldNotCompletePackingList);
+            }
+
+            const updatedPackingList = await response.json();
+
+            selectedPackingList = {...selectedPackingList, ...updatedPackingList};
+
+            await onEquipmentAdded();
+            toastr.success(t.packingListCompleted);
+        } catch (err) {
+            console.error(err);
+            toastr.error(err.message);
+        } finally {
+            completing = false;
+        }
+
     }
 
     async function getAvailableQuantity() {
@@ -301,7 +341,7 @@
                                 <strong>{t.packedQuantity}</strong>
 
                                 <div class="packed-controls">
-                                    {#if selectedPackingList.status === "DRAFT"}
+                                    {#if selectedPackingList.status === "DRAFT" || selectedPackingList.status === "RESERVED"}
                                         <button class="quantity-button"
                                                 onclick={() => updatePackedQuantity(item, item.packedQuantity - 1)}
                                                 disabled={item.packedQuantity <= 0 || updatingPackedQuantity}>
@@ -336,7 +376,8 @@
                         {reserving ? t.reserving : t.reserve}
                     </button>
                 {:else if selectedPackingList.status === "RESERVED"}
-                    <button disabled>{t.complete}</button>
+                    <button onclick={completePackingList} disabled={completing || updatingPackedQuantity ||
+                        !selectedPackingList.equipment.every(item => item.packedQuantity === 0)}>{completing ? t.completing : t.complete}</button>
                 {/if}
             </div>
         {/if}

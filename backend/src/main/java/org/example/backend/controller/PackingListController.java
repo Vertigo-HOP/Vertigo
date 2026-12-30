@@ -94,4 +94,11 @@ public class PackingListController {
         return ResponseEntity.ok(responseDTO);
     }
 
+    @DeleteMapping("/delete/{packingListId}")
+    public ResponseEntity<String> deletePackingList(@PathVariable Integer packingListId){
+        packingListService.deletePackingList(packingListId);
+
+        return ResponseEntity.ok("Packing list deleted successfully");
+    }
+
 }

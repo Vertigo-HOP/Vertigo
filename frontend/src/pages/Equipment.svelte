@@ -146,22 +146,6 @@
         font-weight: 500;
     }
 
-    /* Availability bar */
-    .availability-bar {
-        width: 130px;
-        height: 6px;
-        background-color: var(--color-surface);
-        border-radius: 10px;
-        overflow: hidden;
-    }
-
-    .availability-progress {
-        height: 100%;
-        background-color: var(--color-availability);
-        border-radius: 10px;
-        transition: width 0.3s ease;
-    }
-
     /* Unavailable units */
     .unavailable-units {
         color: var(--color-unavailable);

@@ -26,6 +26,7 @@
     let selectedQuantity = $state(1);
     let addingEquipment = $state(false);
     let reserving = $state(false);
+    let updatingPackedQuantity = $state(false);
 
     onMount(async () => {
         try {
@@ -72,6 +73,11 @@
 
             if (!response.ok) {
                 const errorData = await response.json();
+
+                if (response.status === 409 && errorData.message === "Equipment is already added to the packing list") {
+                    throw new Error(t.equipmentAlreadyAdded);
+                }
+
                 throw new Error(errorData.message || t.couldNotAddE);
             }
 
@@ -88,7 +94,49 @@
         }
     }
 
+    async function updatePackedQuantity(item, newQuantity) {
+        if (newQuantity < 0 || newQuantity > item.quantity) {
+            return;
+        }
+
+        updatingPackedQuantity = true;
+
+        try {
+            const response = await apiFetch(
+                `/api/packinglist/${selectedPackingList.packingListID}/equipment/${item.id}/packed?packedQuantity=${newQuantity}`,
+                {
+                    method: "PUT"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(t.couldNotUpdatePackedQuantity);
+            }
+
+            const updatedItem = await response.json();
+
+            selectedPackingList = {
+                ...selectedPackingList, equipment: selectedPackingList.equipment.map(equipmentItem =>
+                    equipmentItem.id === updatedItem.id ? {
+                        ...equipmentItem, packedQuantity: updatedItem.packedQuantity
+                    } : equipmentItem)
+            };
+        } catch (err) {
+            console.error(err);
+            toastr.error(t.couldNotUpdatePackedQuantity);
+        } finally {
+            updatingPackedQuantity = false;
+        }
+    }
+
     async function reservePackingList() {
+        const allEquipmentPacked = selectedPackingList.equipment.every(item => item.packedQuantity === item.quantity);
+
+        if(!allEquipmentPacked){
+            toastr.error(t.allEquipmentMustBePacked);
+            return;
+        }
+
         reserving = true;
 
         try {
@@ -133,7 +181,7 @@
                 }
             );
 
-            if(!response.ok){
+            if (!response.ok) {
                 throw new Error(t.couldNotGetAvailableQuantity);
             }
 
@@ -216,7 +264,7 @@
                             {#if loadingAvailability}
                                 <p>{t.loadingAvailableQuantity}</p>
                             {:else if availableQuantity !== null}
-                                 <p>{availableQuantity} {t.pcs} {t.available}</p>
+                                <p>{availableQuantity} {t.pcs} {t.available}</p>
                             {/if}
 
                             <input
@@ -246,8 +294,38 @@
                     <div class="equipment-item">
                         <strong>{item.equipmentName}</strong>
 
-                        <p>{t.quantity}: {item.quantity}</p>
-                        <p>{t.packed}: {item.packedQuantity}</p>
+                        <div class="packed-quantity">
+                            <p>{t.quantity}: {item.quantity}</p>
+
+                            <div class="packed-header">
+                                <strong>{t.packedQuantity}</strong>
+
+                                <div class="packed-controls">
+                                    {#if selectedPackingList.status === "DRAFT"}
+                                        <button class="quantity-button"
+                                                onclick={() => updatePackedQuantity(item, item.packedQuantity - 1)}
+                                                disabled={item.packedQuantity <= 0 || updatingPackedQuantity}>
+                                            -
+                                        </button>
+                                    {/if}
+
+                                    <span class="packed-count">{item.packedQuantity} / {item.quantity}</span>
+
+                                    {#if selectedPackingList.status === "DRAFT"}
+                                        <button class="quantity-button"
+                                                onclick={() => updatePackedQuantity(item, item.packedQuantity +1)}
+                                                disabled={item.packedQuantity >= item.quantity || updatingPackedQuantity}>
+                                            +
+                                        </button>
+                                    {/if}
+                                </div>
+                            </div>
+
+                            <div class="availability-bar">
+                                <div class="availability-progress"
+                                     style:width="{item.quantity > 0 ? (item.packedQuantity / item.quantity) * 100 :0}%"></div>
+                            </div>
+                        </div>
                     </div>
                 {/each}
             {/if}
@@ -323,5 +401,54 @@
         margin-top: 25px;
         padding-top: 20px;
         border-top: 1px solid #30313e;
+    }
+
+    /* Packed quantity */
+    .packed-quantity {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-top: 15px;
+        width: 100%;
+    }
+
+    .packed-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+    }
+
+    .packed-header > strong {
+        margin: 0;
+    }
+
+    .packed-controls {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .packed-count {
+        font-size: 20px;
+        font-weight: 600;
+        min-width: 65px;
+        text-align: center;
+    }
+
+    .quantity-button {
+        width: 32px;
+        height: 32px;
+        border: none;
+        border-radius: 50%;
+        background-color: var(--color-surface);
+        color: var(--color-text-primary);
+        font-size: 20px;
+        cursor: pointer;
+    }
+
+    .quantity-button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
     }
 </style>

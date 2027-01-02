@@ -20,14 +20,14 @@
     let loadingDetails = $state(false);
     let detailError = $state("");
 
-    let unavailablePackingLists = $derived(
+    let reservedPackingLists = $derived(
         packingLists
             .filter(item => item.status === "RESERVED")
             .sort((a, b) => a.startDate.localeCompare(b.startDate))
     );
 
     let visibleReservedLists = $derived(
-        unavailablePackingLists.slice(0, 2)
+        reservedPackingLists.slice(0, 2)
     );
 
     onMount(async () => {
@@ -109,15 +109,15 @@
             </button>
         </div>
 
-        <div class="dashboard-panel unavailable-panel">
+        <div class="dashboard-panel reserved-panel">
             <div class="panel-header">
                 <div>
-                <h2>{t.unavailablePackingLists}</h2>
+                <h2>{t.reservedPackingLists}</h2>
                 <p>{t.reservedPackingListDescription}</p>
                 </div>
 
-                <span class="unavailable-count">
-                    {unavailablePackingLists.length}
+                <span class="reserved-count">
+                    {reservedPackingLists.length}
                 </span>
             </div>
 
@@ -127,14 +127,14 @@
             {:else if error}
                 <p>{error}</p>
 
-            {:else if unavailablePackingLists.length === 0}
-                <p>{t.noUnavailablePackingList}</p>
+            {:else if reservedPackingLists.length === 0}
+                <p>{t.noReservedPackingLists}</p>
 
             {:else}
-                <div class="unavailable-list">
+                <div class="reserved-list">
                 {#each visibleReservedLists as item}
                     <div
-                            class="unavailable-list-item" role="button"
+                            class="reserved-list-item" role="button"
                             tabindex="0"
                             onclick={() => openPackingList(item.packingListId)}
                             onkeydown={(event) => {
@@ -144,11 +144,11 @@
                                 }
                             }}
                     >
-                        <span class="unavailable-icon">
+                        <span class="reserved-icon">
                             <Package size={22} />
                         </span>
 
-                        <div class="unavailable-info">
+                        <div class="reserved-info">
                             <h3>{item.title}</h3>
                             <p>
                                 {item.startDate} - {item.endDate}
@@ -160,7 +160,7 @@
                         </div>
                     {/each}
                 </div>
-                {#if unavailablePackingLists.length > visibleReservedLists.length}
+                {#if reservedPackingLists.length > visibleReservedLists.length}
                     <a class="see-all" href="/packing-lists">
                         {t.seeAll} <ChevronRight size={16} />
                     </a>
@@ -200,7 +200,7 @@
     .dashboard-welcome p,
     .create-panel p,
     .panel-header p,
-    .unavailable-info p {
+    .reserved-info p {
         color: var(--color-text-secondary);
     }
 
@@ -236,7 +236,7 @@
 
     /* Reserverede pakkelister */
     .panel-header,
-    .unavailable-list-item {
+    .reserved-list-item {
         display: flex;
         align-items: center;
         text-align: left;
@@ -248,12 +248,12 @@
     }
 
     .panel-header p,
-    .unavailable-info p {
+    .reserved-info p {
         font-size: 13px;
     }
 
-    .unavailable-count,
-    .unavailable-icon {
+    .reserved-count,
+    .reserved-icon {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -265,13 +265,13 @@
         color: var(--color-unavailable);
     }
 
-    .unavailable-list {
+    .reserved-list {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: var(--spacing-md);
     }
 
-    .unavailable-list-item {
+    .reserved-list-item {
         gap: var(--spacing-md);
         padding: var(--spacing-md);
         margin-bottom: var(--spacing-sm);
@@ -281,7 +281,7 @@
         cursor: pointer;
     }
 
-    .unavailable-info {
+    .reserved-info {
         flex: 1;
     }
 

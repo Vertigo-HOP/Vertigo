@@ -118,8 +118,8 @@ export const translations = {
         packingListDeleted: "Pakkelisten er slettet.",
         dashboardDescription: "Her er status på lageret i dag",
         newPackingListDescription: "Start en ny pakkeliste og tilføj udstyr med det samme.",
-        unavailablePackingLists: "Reserverede pakkelister",
-        noUnavailablePackingList: "Ingen utilgængelige pakkelister",
+        reservedPackingLists: "Reserverede pakkelister",
+        noReservedPackingLists: "Ingen reserverede pakkelister",
         reservedPackingListDescription: "Pakkelister, der aktuelt er ude af lageret.",
         seeAll: "Se alle"
     },
@@ -242,8 +242,8 @@ export const translations = {
         packingListDeleted: "Packing list has been deleted.",
         dashboardDescription: "Here is the current status of the warehouse.",
         newPackingListDescription: "Start a new packing list and add equipment right away.",
-        unavailablePackingLists: "Reserved packing lists",
-        noUnavailablePackingList: "No unavailable packing lists",
+        reservedPackingLists: "Reserved packing lists",
+        noReservedPackingLists: "No reserved packing lists",
         reservedPackingListDescription: "Packing lists currently out of the warehouse.",
         seeAll: "See all"
     }

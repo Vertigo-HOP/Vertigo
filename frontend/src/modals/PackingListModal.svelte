@@ -28,6 +28,7 @@
     let reserving = $state(false);
     let updatingPackedQuantity = $state(false);
     let completing = $state(false);
+    let showAddEquipment = $state(false);
 
     onMount(async () => {
         try {
@@ -273,57 +274,69 @@
                 </p>
             </div>
 
-            {#if selectedPackingList.status === "DRAFT"}
-                <h3>{t.addEquipment}</h3>
-                {#if loadingEquipment}
-                    <p>{t.loadingE}...</p>
+            {#if selectedPackingList.status === "DRAFT" || selectedPackingList.status === "RESERVED"}
 
-                {:else if equipmentError}
-                    <p>{equipmentError}</p>
+                {#if selectedPackingList.status === "RESERVED"}
+                    <button class="toggle-add-equipment" onclick={() => showAddEquipment =! showAddEquipment}>
+                        {showAddEquipment ? t.cancel : `+ ${t.missingEquipment}`}
+                    </button>
+                {/if}
 
-                {:else}
-                    <div class="add-equipment">
-                        <div class="form-group">
+                {#if selectedPackingList.status === "DRAFT" || showAddEquipment}
+                    <h3>{t.addEquipment}</h3>
 
-                            <label for="equipment">{t.chooseE}</label>
+                    {#if loadingEquipment}
+                        <p>{t.loadingE}...</p>
 
-                            <select id="equipment" bind:value={selectedEquipmentId} onchange={getAvailableQuantity}>
-                                <option value="">{t.chooseE}...</option>
+                    {:else if equipmentError}
+                        <p>{equipmentError}</p>
 
-                                {#each equipmentList as equipment (equipment.equipmentId)}
-                                    <option value={equipment.equipmentId}>
-                                        {equipment.name} ({equipment.numberOfUnits} {t.pcs})
-                                    </option>
-                                {/each}
-                            </select>
+                    {:else}
+                        <div class="add-equipment">
+                            <div class="form-group">
+
+                                <label for="equipment">{t.chooseE}</label>
+
+                                <select id="equipment" bind:value={selectedEquipmentId} onchange={getAvailableQuantity}>
+                                    <option value="">{t.chooseE}...</option>
+
+                                    {#each equipmentList.filter(equipment => !selectedPackingList.equipment.some(
+                                        item => item.equipment === equipment.equipmentId
+                                    )) as equipment (equipment.equipmentId)}
+                                        <option value={equipment.equipmentId}>
+                                            {equipment.name}
+                                        </option>
+                                    {/each}
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="quantity">{t.quantity}</label>
+
+                                {#if loadingAvailability}
+                                    <p>{t.loadingAvailableQuantity}</p>
+                                {:else if availableQuantity !== null}
+                                    <p>{availableQuantity} {t.pcs} {t.available}</p>
+                                {/if}
+
+                                <input
+                                        id="quantity"
+                                        type="number"
+                                        min="1"
+                                        max={availableQuantity ?? undefined}
+                                        step="1"
+                                        bind:value={selectedQuantity}
+                                />
+                            </div>
+
+                            <button
+                                    onclick={addEquipment}
+                                    disabled={!selectedEquipmentId || addingEquipment}
+                            >
+                                {addingEquipment ? t.adding : t.add}
+                            </button>
                         </div>
-
-                        <div class="form-group">
-                            <label for="quantity">{t.quantity}</label>
-
-                            {#if loadingAvailability}
-                                <p>{t.loadingAvailableQuantity}</p>
-                            {:else if availableQuantity !== null}
-                                <p>{availableQuantity} {t.pcs} {t.available}</p>
-                            {/if}
-
-                            <input
-                                    id="quantity"
-                                    type="number"
-                                    min="1"
-                                    max={availableQuantity ?? undefined}
-                                    step="1"
-                                    bind:value={selectedQuantity}
-                            />
-                        </div>
-
-                        <button
-                                onclick={addEquipment}
-                                disabled={!selectedEquipmentId || addingEquipment}
-                        >
-                            {addingEquipment ? t.adding : t.add}
-                        </button>
-                    </div>
+                    {/if}
                 {/if}
             {/if}
             {#if !selectedPackingList.equipment || selectedPackingList.equipment.length === 0}
@@ -492,4 +505,12 @@
         opacity: 0.4;
         cursor: not-allowed;
     }
+
+    .toggle-add-equipment {
+        width: auto;
+        padding: 0 25px;
+        margin: 20px auto;
+        white-space: nowrap;
+    }
+
 </style>

@@ -117,7 +117,8 @@ export const translations = {
         deletePackingListError: "Der opstod en fejl ved sletning af pakkelisten.",
         packingListDeleted: "Pakkelisten er slettet.",
         dashboardDescription: "Her er status på lageret i dag",
-        newPackingListDescription: "Start en ny pakkeliste og tilføj udstyr med det samme."
+        newPackingListDescription: "Start en ny pakkeliste og tilføj udstyr med det samme.",
+        missingEquipment: "Mangler du at tilføje noget?",
     },
 
     EN: {
@@ -237,6 +238,7 @@ export const translations = {
         deletePackingListError: "An error occurred while deleting the packing list.",
         packingListDeleted: "Packing list has been deleted.",
         dashboardDescription: "Here is the current status of the warehouse.",
-        newPackingListDescription: "Start a new packing list and add equipment right away."
+        newPackingListDescription: "Start a new packing list and add equipment right away.",
+        missingEquipment: "Need to add something?",
     }
 }

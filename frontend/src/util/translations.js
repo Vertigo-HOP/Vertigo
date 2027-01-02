@@ -123,6 +123,8 @@ export const translations = {
         packingListTitle: "Pakkelistens titel",
         WriteComment: "Skriv en kommentar...",
         editPackinglist: "Redigér pakkelisten",
+        dashboardDescription: "Her er status på lageret i dag",
+        newPackingListDescription: "Start en ny pakkeliste og tilføj udstyr med det samme."
     },
 
     EN: {
@@ -250,5 +252,7 @@ export const translations = {
         editPackinglist: "Edit packing list",
 
 
+        dashboardDescription: "Here is the current status of the warehouse.",
+        newPackingListDescription: "Start a new packing list and add equipment right away."
     }
 }

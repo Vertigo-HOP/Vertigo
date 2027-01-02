@@ -66,7 +66,7 @@ public class PackingListService {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Packing list not found"));
 
-        // Only allow equipment to be added to draft packing lists
+        // Only allow equipment to be added to draft or reserved packing lists
         if (packingList.getStatus() != PackingListStatus.DRAFT && packingList.getStatus() != PackingListStatus.RESERVED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Equipment can only be added to draft or reserved packing lists");
         }
@@ -89,7 +89,7 @@ public class PackingListService {
         equipmentPackingList.setPackingList(packingList);
         equipmentPackingList.setEquipment(equipment);
         equipmentPackingList.setQuantity(requestDTO.quantity());
-        equipmentPackingList.setPackedQuantity( packingList.getStatus() == PackingListStatus.RESERVED ? requestDTO.quantity() : 0);
+        equipmentPackingList.setPackedQuantity(0);
 
         EquipmentPackingList createdEquipmentPackingList = equipmentPackingListRepository.save(equipmentPackingList);
 
@@ -111,26 +111,7 @@ public class PackingListService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Packing list cannot be reserved");
         }
 
-        List<EquipmentPackingListRequestDTO> equipmentItems =
-                packingList.getEquipmentPackingLists().stream()
-                        .map(
-                                item -> new EquipmentPackingListRequestDTO(
-                                        item.getEquipment().getEquipmentId(),
-                                        item.getQuantity()))
-                        .toList();
-
-        boolean allEquipmentPacked = packingList.getEquipmentPackingLists().stream()
-                .allMatch(item -> item.getPackedQuantity().equals(item.getQuantity()));
-
-        if (!allEquipmentPacked) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "All equipment must be fully packed before reservation");
-        }
-
-        lockAndValidateEquipment(equipmentItems, packingList);
-
-        // Update the packing list status
         packingList.setStatus(PackingListStatus.RESERVED);
-
         PackingList reservedPackingList = packingListRepository.save(packingList);
 
         return new PackingListResponseDTO(
@@ -151,7 +132,7 @@ public class PackingListService {
         boolean allEquipmentUnpacked = packingList.getEquipmentPackingLists().stream()
                 .allMatch(item -> item.getPackedQuantity() == 0);
 
-        if(!allEquipmentUnpacked){
+        if (!allEquipmentUnpacked) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "All equipment must be unpacked before completing the packing list");
         }
 
@@ -168,13 +149,13 @@ public class PackingListService {
 
         // Find existing reservations that started before the requested end date
         List<EquipmentPackingList> reservations =
-                equipmentPackingListRepository.findByEquipment_EquipmentIdAndPackingList_StatusAndPackingList_StartDateLessThanEqualAndPackingList_EndDateGreaterThanEqual(
-                        equipment.getEquipmentId(), PackingListStatus.RESERVED, packingList.getEndDate(), packingList.getStartDate()
+                equipmentPackingListRepository.findByEquipment_EquipmentIdAndPackingList_StatusInAndPackingList_StartDateLessThanEqualAndPackingList_EndDateGreaterThanEqual(
+                        equipment.getEquipmentId(), List.of(PackingListStatus.DRAFT, PackingListStatus.RESERVED), packingList.getEndDate(), packingList.getStartDate()
                 );
 
         // Calculate the total quantity already reserved
         int reservedUnits = reservations.stream().filter(item -> !item.getPackingList().getPackingListId()
-                .equals(packingList.getPackingListId())).mapToInt(EquipmentPackingList::getPackedQuantity).sum();
+                .equals(packingList.getPackingListId())).mapToInt(EquipmentPackingList::getQuantity).sum();
 
         // Calculate the remaining available equipment
         int availableUnits = equipment.getNumberOfUnits() - equipment.getRepairUnits() - reservedUnits;
@@ -239,8 +220,8 @@ public class PackingListService {
         PackingList packingList = packingListRepository.findById(packingListId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Packing list not found"));
 
-        if (packingList.getStatus() == PackingListStatus.COMPLETED) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Completed packing lists cannot be changed");
+        if (packingList.getStatus() != PackingListStatus.RESERVED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Packed quantity can only be changed on reserved packing lists");
         }
 
         EquipmentPackingList item = equipmentPackingListRepository.findById(equipmentPackingListId)
@@ -254,11 +235,6 @@ public class PackingListService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Packed quantity must be between 0 and the required quantity");
         }
 
-        //Reserved packing lists can only decrease packed quantity
-        if (packingList.getStatus() == PackingListStatus.RESERVED && packedQuantity > item.getPackedQuantity()){
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Packed quantity can only be decreased for reserved packing lists");
-        }
-
         item.setPackedQuantity(packedQuantity);
         EquipmentPackingList updatedItem = equipmentPackingListRepository.save(item);
 
@@ -268,6 +244,47 @@ public class PackingListService {
                 updatedItem.getQuantity(),
                 updatedItem.getPackedQuantity()
         );
+    }
+
+    @Transactional
+    public EquipmentPackingListResponseDTO updateQuantity(Integer packingListId, Integer equipmentPackingListId, Integer quantity) {
+        PackingList packingList = packingListRepository.findById(packingListId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Packing list not found"));
+
+        //only draft and reserved packing lists can changed reserved quantities
+        if (packingList.getStatus() == PackingListStatus.COMPLETED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Only reserved or draft packing lists can change equipment quantities");
+        }
+
+        EquipmentPackingList item = equipmentPackingListRepository.findById(equipmentPackingListId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Equipment not found in packing list"));
+
+        //ensure equipment belongs to the packing list
+        if (!item.getPackingList().getPackingListId().equals(packingListId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Equipment not found in packing list");
+        }
+
+        //quantity cannot be negative or lower than packed quantity
+        if (quantity < item.getPackedQuantity() || quantity < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Quantity cannot be lower than the packed quantity");
+        }
+
+        //lock equipment to prevent current reservation changes
+        Equipment equipment = equipmentRepository.findWithLockByEquipmentId(item.getEquipment().getEquipmentId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Equipment not found"));
+
+        //check whether the requested quantity is available
+        validateEquipmentAvailability(equipment, quantity, packingList);
+
+        item.setQuantity(quantity);
+        EquipmentPackingList updatedItem = equipmentPackingListRepository.save(item);
+
+        return new EquipmentPackingListResponseDTO(
+                updatedItem.getEquipmentPackingListId(),
+                updatedItem.getEquipment().getEquipmentId(),
+                updatedItem.getQuantity(), updatedItem.getPackedQuantity()
+        );
+
     }
 
 
@@ -314,78 +331,116 @@ public class PackingListService {
 
         // only allow draft packing lists to be edited
         if (packingList.getStatus() != PackingListStatus.DRAFT) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Only draft packing lists can be edited");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "only draft packing lists can be edited");
         }
 
         packingList.setTitle(requestDTO.title());
         packingList.setComment(requestDTO.comment());
 
         if (requestDTO.equipment() != null) {
-            Set<Integer> equipmentIds = new HashSet<>();
-
-            for (EquipmentPackingListRequestDTO item : requestDTO.equipment()) {
-                if (!equipmentIds.add(item.equipmentId())) {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Duplicate equipment ID");
-                }
-            }
-
-            // lock equipment and check availability
-            Map<Integer, Equipment> lockedEquipment = lockAndValidateEquipment(requestDTO.equipment(), packingList);
-
-            List<EquipmentPackingList> currentEquipment =
-                    packingList.getEquipmentPackingLists();
-
-            // remove equipment that is no longer included
-            currentEquipment.removeIf(existing -> {
-                boolean equipmentStillExists = equipmentIds.contains(existing.getEquipment().getEquipmentId());
-
-                if (!equipmentStillExists) {
-                    equipmentPackingListRepository.delete(existing);
-                    return true;
-                }
-
-                return false;
-            });
-
-            // add new equipment or update existing quantities
-            for (EquipmentPackingListRequestDTO item : requestDTO.equipment()) {
-
-                Equipment equipment = lockedEquipment.get(item.equipmentId());
-
-                EquipmentPackingList existing = currentEquipment.stream()
-                        .filter(e -> e.getEquipment().getEquipmentId().equals(item.equipmentId()))
-                        .findFirst().orElse(null);
-
-                if (existing != null) {
-                    existing.setQuantity(item.quantity());
-                    equipmentPackingListRepository.save(existing);
-
-                } else {
-
-                    EquipmentPackingList newEquipment = new EquipmentPackingList();
-
-                    newEquipment.setPackingList(packingList);
-                    newEquipment.setEquipment(equipment);
-                    newEquipment.setQuantity(item.quantity());
-                    newEquipment.setPackedQuantity(0);
-
-                    equipmentPackingListRepository.save(newEquipment);
-                    currentEquipment.add(newEquipment);
-                }
-            }
-
+            updatePackingListEquipment(requestDTO.equipment(), packingList);
         }
+
         packingListRepository.save(packingList);
 
         return readPackingListById(packingListId);
     }
 
     @Transactional
-    public void deletePackingList(Integer packingListId){
+    public PackingListDetailsResponseDTO updateReservedPackingList(Integer packingListId, ReservedPackingListUpdateRequestDTO requestDTO) {
         PackingList packingList = packingListRepository.findById(packingListId)
-                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Packing list not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Packing list not found"));
 
-        if (packingList.getStatus() != PackingListStatus.COMPLETED){
+        //only reserved packing lists can be edited with this method
+        if(packingList.getStatus() != PackingListStatus.RESERVED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "only reserved packing lists can be edited");
+        }
+
+        packingList.setComment(requestDTO.comment());
+
+        if(requestDTO.equipment() != null) {
+            updatePackingListEquipment(requestDTO.equipment(), packingList);
+        }
+
+        packingListRepository.save(packingList);
+        return readPackingListById(packingListId);
+    }
+
+    private void updatePackingListEquipment(List<EquipmentPackingListRequestDTO> equipmentItems, PackingList packingList){
+        Set<Integer> equipmentIds = new HashSet<>();
+
+        for (EquipmentPackingListRequestDTO item :equipmentItems) {
+            if (!equipmentIds.add(item.equipmentId())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Duplicate equipment ID");
+            }
+        }
+
+        // lock equipment and check availability
+        Map<Integer, Equipment> lockedEquipment = lockAndValidateEquipment(equipmentItems, packingList);
+
+        List<EquipmentPackingList> currentEquipment =
+                packingList.getEquipmentPackingLists();
+
+        // remove equipment that is no longer included
+        currentEquipment.removeIf(existing -> {
+            boolean equipmentStillExists = equipmentIds.contains(existing.getEquipment().getEquipmentId());
+
+            if (!equipmentStillExists) {
+
+                //equipment cannot be removed while any units are packed
+                if(existing.getPackedQuantity() > 0) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "Equipment must be unpacked before it can be removed");
+                }
+
+                equipmentPackingListRepository.delete(existing);
+                return true;
+            }
+
+            return false;
+        });
+
+        // add new equipment or update existing quantities
+        for (EquipmentPackingListRequestDTO item : equipmentItems) {
+
+            Equipment equipment = lockedEquipment.get(item.equipmentId());
+
+            EquipmentPackingList existing = currentEquipment.stream()
+                    .filter(e -> e.getEquipment().getEquipmentId().equals(item.equipmentId()))
+                    .findFirst().orElse(null);
+
+            if (existing != null) {
+                //quantity cannot be lower than packed quantity
+                if (item.quantity() < existing.getPackedQuantity()) {
+                    throw new ResponseStatusException(
+                            HttpStatus.BAD_REQUEST,
+                            "Quantity cannot be less than packed quantity"
+                    );
+                }
+                existing.setQuantity(item.quantity());
+                equipmentPackingListRepository.save(existing);
+
+            } else {
+
+                EquipmentPackingList newEquipment = new EquipmentPackingList();
+
+                newEquipment.setPackingList(packingList);
+                newEquipment.setEquipment(equipment);
+                newEquipment.setQuantity(item.quantity());
+                newEquipment.setPackedQuantity(0);
+
+                equipmentPackingListRepository.save(newEquipment);
+                currentEquipment.add(newEquipment);
+            }
+        }
+
+    }
+
+    @Transactional
+    public void deletePackingList(Integer packingListId) {
+        PackingList packingList = packingListRepository.findById(packingListId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Packing list not found"));
+
+        if (packingList.getStatus() != PackingListStatus.COMPLETED) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Only completed packing lists can be deleted");
         }
 

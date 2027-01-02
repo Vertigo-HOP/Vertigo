@@ -5,6 +5,7 @@
     import {apiFetch} from "../services/Api.js";
     import toastr from "toastr";
     import "toastr/build/toastr.css";
+    import {Space} from "lucide-svelte";
 
     let t = $derived(translations[$language]);
 
@@ -28,6 +29,12 @@
     let reserving = $state(false);
     let updatingPackedQuantity = $state(false);
     let completing = $state(false);
+
+    let isEditing = $state(false);
+    let editTitle = $state("");
+    let editComment = $state("");
+    let editEquipment = $state([]);
+    let savingChanges = $state(false);
 
     onMount(async () => {
         try {
@@ -54,7 +61,40 @@
             return;
         }
 
-        addingEquipment = true;
+        if (isEditing) {
+            const equipment = equipmentList.find(
+                item => item.equipmentId === Number(selectedEquipmentId)
+            );
+
+            if (!equipment) {
+                const alreadyAdded = editEquipment.some(
+                    item => item.equipmentId === equipment.equipmentId
+                );
+
+                if (alreadyAdded) {
+                    toastr.error(t.equipmentAlreadyAdded);
+                    return;
+                }
+
+                editEquipment = [
+                    ...editEquipment,
+                    {
+                        equipmentId: equipment.equipmentId,
+                        equipmentName: equipment.name,
+                        quantity: Number(selectedQuantity),
+                        packedQuantity: 0
+                    }
+                ];
+
+                selectedEquipmentId = "";
+                selectedQuantity = 1;
+                availableQuantity = null;
+
+                return;
+            }
+
+            addingEquipment = true;
+        }
 
         try {
             const response = await apiFetch(
@@ -94,6 +134,70 @@
             addingEquipment = false;
         }
     }
+
+    async function saveChanges() {
+        if (!editTitle.trim()) {
+            toastr.error(t.PackingListTitle);
+            return;
+        }
+
+        const invalidQuantity = editEquipment.some(
+            item => !Number.isInteger(Number(item.quantity)) ||
+                Number(item.quantity) < 1
+        );
+
+        if (invalidQuantity) {
+            toastr.error(t.atLeast1);
+            return;
+        }
+
+        savingChanges = true;
+
+        try {
+            const response = await apiFetch(
+                `/api/packinglist/update/${selectedPackingList.packingListID}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        title: editTitle.trim(),
+                        comment: editComment,
+                        equipment: editEquipment.map(item => ({
+                            equipmentId: item.equipmentId,
+                            quantity: Number(item.quantity)
+                        }))
+                    })
+                }
+            );
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.message || t.couldNotSaveChanges)
+            }
+
+            const updatedPackingList = await response.json();
+
+            selectedPackingList = {
+                ...selectedPackingList,
+                ...updatedPackingList
+            };
+
+            isEditing = false;
+
+            await onEquipmentAdded();
+
+            toastr.success(t.PackingListUpdated);
+
+        } catch (err) {
+            console.error(err);
+            toastr.error(err.message);
+        } finally {
+            savingChanges = false;
+        }
+    }
+
 
     async function updatePackedQuantity(item, newQuantity) {
         if (newQuantity < 0 || newQuantity > item.quantity) {
@@ -235,12 +339,54 @@
         }
     }
 
+
+    function startEditing() {
+        editTitle = selectedPackingList.title;
+        editComment = selectedPackingList.comment || "";
+
+        editEquipment = selectedPackingList.equipment.map(item => ({
+            ...item,
+            equipmentId: item.equipment
+        }));
+
+        console.log("Udstyr til redigering:", editEquipment);
+
+        isEditing = true;
+    }
+
+    function cancelEditing() {
+        isEditing = false;
+
+        editTitle = "";
+        editComment = "";
+        editEquipment = [];
+
+        selectedEquipmentId = "";
+        selectedQuantity = 1;
+        availableQuantity = null;
+    }
+
+    function removeEquipment(equipmentId) {
+        editEquipment = editEquipment.filter(
+            item => item.equipmentId !== equipmentId
+        );
+    }
+
+
 </script>
 
 <div class="modal-overlay">
     <div class="modal">
         <div class="modal-header">
-            <h2>{selectedPackingList?.title}</h2>
+            {#if isEditing}
+                <input
+                        type="text"
+                        bind:value={editTitle}
+                        placeholder={t.packingListTitle}
+                />
+            {:else}
+                <h2>{selectedPackingList?.title}</h2>
+            {/if}
             <button class="modal-close" onclick={onClose}>✕</button>
         </div>
 
@@ -256,6 +402,12 @@
                 {selectedPackingList.status}
             </span>
 
+            {#if selectedPackingList.status === "DRAFT" && !isEditing}
+                <button onclick={startEditing}>
+                    {t.editPackinglist}
+                </button>
+            {/if}
+
             <div class="modal-details">
                 <p>
                     <strong>{t.start}:</strong>
@@ -269,7 +421,15 @@
 
                 <p>
                     <strong>{t.comment}:</strong>
-                    {selectedPackingList.comment || t.noComment}
+
+                    {#if isEditing}
+                        <textarea
+                                bind:value={editComment}
+                                placeholder={t.WriteComment}
+                        ></textarea>
+                    {:else}
+                        {selectedPackingList.comment || t.noComment}
+                    {/if}
                 </p>
             </div>
 
@@ -326,59 +486,104 @@
                     </div>
                 {/if}
             {/if}
-            {#if !selectedPackingList.equipment || selectedPackingList.equipment.length === 0}
+            {#if isEditing ? editEquipment.length === 0 : !selectedPackingList.equipment || selectedPackingList.equipment.length === 0}
                 <p>{t.noEquipment}.</p>
-
             {:else}
-                {#each selectedPackingList.equipment as item}
+                {#each (isEditing ? editEquipment : selectedPackingList.equipment) as item}
                     <div class="equipment-item">
                         <strong>{item.equipmentName}</strong>
 
-                        <div class="packed-quantity">
-                            <p>{t.quantity}: {item.quantity}</p>
+                        {#if isEditing}
+                            <div class="editEquipment-controls">
+                                <div class="form-group">
+                                    <label>{t.amount}</label>
+                                    <input
+                                            type="number"
+                                            min="1"
+                                            step="1"
+                                            bind:value={item.quantity}
+                                    />
+                                </div>
 
-                            <div class="packed-header">
-                                <strong>{t.packedQuantity}</strong>
+                                <button
+                                        class="remove-equipment-button"
+                                        onclick={() => removeEquipment(item.equipmentId)}
+                                >{t.delete} </button>
+                            </div>
+                        {:else}
+                            <div class="packed-quantity">
+                                <p>{t.quantity} : {item.quantity}</p>
 
-                                <div class="packed-controls">
-                                    {#if selectedPackingList.status === "DRAFT" || selectedPackingList.status === "RESERVED"}
-                                        <button class="quantity-button"
-                                                onclick={() => updatePackedQuantity(item, item.packedQuantity - 1)}
-                                                disabled={item.packedQuantity <= 0 || updatingPackedQuantity}>
-                                            -
-                                        </button>
-                                    {/if}
+                                <div>
 
-                                    <span class="packed-count">{item.packedQuantity} / {item.quantity}</span>
+                                    <div class="packed-header">
+                                        <strong>{t.packedQuantity}</strong>
 
-                                    {#if selectedPackingList.status === "DRAFT"}
-                                        <button class="quantity-button"
-                                                onclick={() => updatePackedQuantity(item, item.packedQuantity +1)}
-                                                disabled={item.packedQuantity >= item.quantity || updatingPackedQuantity}>
-                                            +
-                                        </button>
-                                    {/if}
+                                        <div class="packed-controls">
+                                            {#if selectedPackingList.status === "DRAFT" || selectedPackingList.status === "RESERVED"}
+                                                <button
+                                                        class="quantity-button"
+                                                        onclick={() => updatePackedQuantity(item, item.packedQuantity -1)}
+                                                        disabled={item.packedQuantity <= 0 || updatingPackedQuantity}
+                                                > -
+                                                </button>
+                                            {/if}
+                                            <span class="packed-count">
+                                                {item.packedQuantity} / {item.quantity}
+                                            </span>
+
+                                            {#if selectedPackingList.status === "DRAFT"}
+                                                <button
+                                                        class="quantity-button"
+                                                        onclick={() => updatePackedQuantity(item, item.packedQuantity + 1)}
+                                                        disabled={item.packedQuantity >= item.quantity || updatingPackedQuantity}
+                                                >+
+                                                </button>
+                                            {/if}
+                                        </div>
+                                    </div>
+
+                                    <div class="availability-bar">
+                                        <div class="availability-progress"
+                                             style:width="{item.quantity > 0 ? (item.packedQuantity / item.quantity) * 100 : 0}%"
+                                        >
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
+                        {/if}
 
-                            <div class="availability-bar">
-                                <div class="availability-progress"
-                                     style:width="{item.quantity > 0 ? (item.packedQuantity / item.quantity) * 100 :0}%"></div>
-                            </div>
-                        </div>
                     </div>
                 {/each}
             {/if}
 
             <div class="packing-list-actions">
-                {#if selectedPackingList.status === "DRAFT"}
+                {#if isEditing}
+                    <button
+                        onclick={cancelEditing}
+                        disabled={savingChanges}
+                        >
+                        {t.cancel}
+                    </button>
+
+                    <button
+                        onclick={saveChanges}
+                        disabled={savingChanges}
+                        >
+                        {savingChanges ? t.saving : t.saveChanges}
+                    </button>
+                    {:else if selectedPackingList.status === "DRAFT"}
                     <button onclick={reservePackingList} disabled={reserving}>
                         {reserving ? t.reserving : t.reserve}
                     </button>
-                {:else if selectedPackingList.status === "RESERVED"}
-                    <button onclick={completePackingList} disabled={completing || updatingPackedQuantity ||
-                        !selectedPackingList.equipment.every(item => item.packedQuantity === 0)}>{completing ? t.completing : t.complete}</button>
-                {/if}
+                    {:else if selectedPackingList.status === "RESERVED"}
+                    <button
+                        onclick={completePackingList}
+                        disabled={completing || updatingPackedQuantity || !selectedPackingList.equipment.every(item => item.packedQuantity === 0)}
+                        >
+                        {completing ? t.completing : t.complete}
+                    </button>
+                    {/if}
             </div>
         {/if}
     </div>

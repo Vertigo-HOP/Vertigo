@@ -356,6 +356,12 @@ public class PackingListService {
                         .findFirst().orElse(null);
 
                 if (existing != null) {
+                    if (item.quantity() < existing.getPackedQuantity()) {
+                        throw new ResponseStatusException(
+                                HttpStatus.BAD_REQUEST,
+                                "Quantity cannot be less than packed quantity"
+                        );
+                    }
                     existing.setQuantity(item.quantity());
                     equipmentPackingListRepository.save(existing);
 

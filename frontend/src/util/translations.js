@@ -116,6 +116,13 @@ export const translations = {
         deletePackingListFailed: "Pakkelisten kunne ikke slettes.",
         deletePackingListError: "Der opstod en fejl ved sletning af pakkelisten.",
         packingListDeleted: "Pakkelisten er slettet.",
+        PackingListTitle: "Pakkelisten skal have en titel",
+        atLeast1: "Antallet skal være mindst 1",
+        couldNotSaveChanges: "kunne ikke gemme ændringerne.",
+        PackingListUpdated: "Pakkelisten er blevet opdateret!",
+        packingListTitle: "Pakkelistens titel",
+        WriteComment: "Skriv en kommentar...",
+        editPackinglist: "Redigér pakkelisten",
     },
 
     EN: {
@@ -234,5 +241,14 @@ export const translations = {
         deletePackingListFailed: "Could not delete packing list.",
         deletePackingListError: "An error occurred while deleting the packing list.",
         packingListDeleted: "Packing list has been deleted.",
+        PackingListTitle: "Packing list must have a title",
+        atLeast1: "Quantity must be at least 1",
+        couldNotSaveChanges: "couldn't save the changes.",
+        PackingListUpdated: "Packing list has been updated!",
+        packingListTitle: "Packing List title",
+        WriteComment: "Write a comment...",
+        editPackinglist: "Edit packing list",
+
+
     }
 }

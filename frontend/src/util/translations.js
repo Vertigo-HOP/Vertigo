@@ -104,7 +104,7 @@ export const translations = {
         couldNotGetAvailableQuantity: "Kunne ikke hente det tilgængelige antal",
         loadingAvailableQuantity: "Henter tilgængeligt antal...",
         noComment: "Ingen kommentar",
-        complete: "Fuldfør",
+        complete: "Afslut pakkeliste",
         packedQuantity: "Pakket",
         allEquipmentMustBePacked: "Alt udstyr skal være pakket, før pakkelisten kan reserveres.",
         equipmentAlreadyAdded: "Udstyret er allerede tilføjet til pakkelisten.",
@@ -117,7 +117,11 @@ export const translations = {
         deletePackingListError: "Der opstod en fejl ved sletning af pakkelisten.",
         packingListDeleted: "Pakkelisten er slettet.",
         dashboardDescription: "Her er status på lageret i dag",
-        newPackingListDescription: "Start en ny pakkeliste og tilføj udstyr med det samme."
+        newPackingListDescription: "Start en ny pakkeliste og tilføj udstyr med det samme.",
+        reservedPackingLists: "Reserverede pakkelister",
+        noReservedPackingLists: "Ingen reserverede pakkelister",
+        reservedPackingListDescription: "Pakkelister, der aktuelt er ude af lageret.",
+        seeAll: "Se alle"
     },
 
     EN: {
@@ -224,7 +228,7 @@ export const translations = {
         couldNotGetAvailableQuantity: "Could not get available quantity",
         loadingAvailableQuantity: "Loading available quantity...",
         noComment: "No comment",
-        complete: "Complete",
+        complete: "Complete packing list",
         packedQuantity: "Packed",
         allEquipmentMustBePacked: "All equipment must be fully packed before the packing list can be reserved.",
         equipmentAlreadyAdded: "This equipment has already been added to the packing list.",
@@ -237,6 +241,10 @@ export const translations = {
         deletePackingListError: "An error occurred while deleting the packing list.",
         packingListDeleted: "Packing list has been deleted.",
         dashboardDescription: "Here is the current status of the warehouse.",
-        newPackingListDescription: "Start a new packing list and add equipment right away."
+        newPackingListDescription: "Start a new packing list and add equipment right away.",
+        reservedPackingLists: "Reserved packing lists",
+        noReservedPackingLists: "No reserved packing lists",
+        reservedPackingListDescription: "Packing lists currently out of the warehouse.",
+        seeAll: "See all"
     }
 }

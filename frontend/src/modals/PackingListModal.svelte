@@ -339,6 +339,7 @@
         }
     }
 
+
     function startEditing() {
         editTitle = selectedPackingList.title;
         editComment = selectedPackingList.comment || "";

@@ -67,8 +67,8 @@ public class PackingListService {
                         HttpStatus.NOT_FOUND, "Packing list not found"));
 
         // Only allow equipment to be added to draft packing lists
-        if (packingList.getStatus() != PackingListStatus.DRAFT) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Equipment can only be added to draft packing lists");
+        if (packingList.getStatus() != PackingListStatus.DRAFT && packingList.getStatus() != PackingListStatus.RESERVED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Equipment can only be added to draft or reserved packing lists");
         }
 
         // Lock equipment to prevent concurrent database operations
@@ -89,7 +89,7 @@ public class PackingListService {
         equipmentPackingList.setPackingList(packingList);
         equipmentPackingList.setEquipment(equipment);
         equipmentPackingList.setQuantity(requestDTO.quantity());
-        equipmentPackingList.setPackedQuantity(0);
+        equipmentPackingList.setPackedQuantity( packingList.getStatus() == PackingListStatus.RESERVED ? requestDTO.quantity() : 0);
 
         EquipmentPackingList createdEquipmentPackingList = equipmentPackingListRepository.save(equipmentPackingList);
 
@@ -173,7 +173,8 @@ public class PackingListService {
                 );
 
         // Calculate the total quantity already reserved
-        int reservedUnits = reservations.stream().mapToInt(EquipmentPackingList::getPackedQuantity).sum();
+        int reservedUnits = reservations.stream().filter(item -> !item.getPackingList().getPackingListId()
+                .equals(packingList.getPackingListId())).mapToInt(EquipmentPackingList::getPackedQuantity).sum();
 
         // Calculate the remaining available equipment
         int availableUnits = equipment.getNumberOfUnits() - equipment.getRepairUnits() - reservedUnits;

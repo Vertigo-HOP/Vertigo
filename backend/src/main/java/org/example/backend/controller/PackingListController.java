@@ -63,6 +63,14 @@ public class PackingListController {
         return ResponseEntity.ok(responseDTO);
     }
 
+    @PutMapping("/{packingListId}/equipment/{equipmentPackingListId}/quantity")
+    public ResponseEntity<EquipmentPackingListResponseDTO> updateQuantity(@PathVariable Integer packingListId, @PathVariable Integer equipmentPackingListId,
+                                                                          @RequestParam Integer quantity){
+        EquipmentPackingListResponseDTO responseDTO = packingListService.updateQuantity(packingListId, equipmentPackingListId, quantity);
+
+        return ResponseEntity.ok(responseDTO);
+    }
+
     @GetMapping
     public ResponseEntity<List<PackingListResponseDTO>> readAllPackingLists() {
 
@@ -90,6 +98,14 @@ public class PackingListController {
 
         PackingListDetailsResponseDTO responseDTO =
                 packingListService.updatePackingList(packingListId, requestDTO);
+
+        return ResponseEntity.ok(responseDTO);
+    }
+
+    @PutMapping("/update/{packingListId}/reserved")
+    public ResponseEntity<PackingListDetailsResponseDTO> updateReservedPackingList(@PathVariable Integer packingListId,
+                                                                                   @Valid @RequestBody ReservedPackingListUpdateRequestDTO requestDTO){
+        PackingListDetailsResponseDTO responseDTO = packingListService.updateReservedPackingList(packingListId, requestDTO);
 
         return ResponseEntity.ok(responseDTO);
     }
